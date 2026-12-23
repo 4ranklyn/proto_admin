@@ -1,0 +1,808 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Bulk Add Members – Enterprise Admin Console (Prototype v2)</title>
+<style>
+  /* ---------- Persona 2.0 semantic tokens (from design.md §2) ---------- */
+  :root {
+    --bg-primary: #FFFFFF;
+    --bg-secondary: #FAFAFA;
+    --bg-tertiary: #E5E6E6;
+    --bg-disabled: #F2F2F3;
+    --bg-brand: #ED073D;
+    --bg-action: #F6EFF1;
+    --bg-accent-burgundy: #5C1131;
+    --bg-accent-burgundy-medium: #2A0917;
+    --bg-accent-beige: #F8F2ED;
+    --bg-accent-beige-medium: #F2E8DE;
+    --bg-inverse: #272625;
+    --light-positive: #ECF9F0;
+    --light-warning: #FFF0E5;
+    --light-negative: #FCECE9;
+    --light-info: #EDF4F7;
+
+    --text-primary: #272625;
+    --text-secondary: #4B4A48;
+    --text-tertiary: #757575;
+    --text-disabled: #B1B3B4;
+    --text-action: #5C1131;
+    --text-brand: #ED073D;
+    --text-on-beige: #6A5D4E;
+    --text-on-burgundy: #DABCC7;
+    --text-always-light: #FAFAFA;
+    --text-positive: #36A159;
+    --text-warning: #D65600;
+    --text-negative: #BB331B;
+
+    --border-default: #E5E6E6;
+    --border-subtle: #F2F2F3;
+    --border-subtlest: #FAFAFA;
+    --border-selected: #5C1131;
+
+    --shadow-1: rgba(39, 38, 37, .06);
+    --shadow-2: rgba(39, 38, 37, .08);
+    --shadow-below-1: 0 1px 4px 0 rgba(39,38,37,.08), 0 1px 2px 0 rgba(39,38,37,.06);
+    --shadow-below-2: 0 2px 8px 0 rgba(39,38,37,.08);
+    --shadow-below-5: 0 8px 32px 0 rgba(39,38,37,.06), 0 8px 24px 0 rgba(39,38,37,.06);
+
+    --state-04: rgba(0,0,0,.04);
+    --state-08: rgba(0,0,0,.08);
+    --overlay: rgba(0,0,0,.6);
+    --font: "Google Sans Flex", system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  }
+  html.dark {
+    --bg-primary: #1A1919;
+    --bg-secondary: #272625;
+    --bg-tertiary: #4B4A48;
+    --bg-disabled: #393837;
+    --bg-action: #450B24;
+    --bg-accent-burgundy: #5C1131;
+    --bg-accent-beige: #332D25;
+    --bg-accent-beige-medium: #433B32;
+    --bg-inverse: #FFFFFF;
+    --light-positive: #174526;
+    --light-warning: #5C2500;
+    --light-negative: #50160B;
+    --light-info: #1C3440;
+
+    --text-primary: #FAFAFA;
+    --text-secondary: #E5E6E6;
+    --text-tertiary: #97999B;
+    --text-disabled: #5E5C5A;
+    --text-action: #F6EFF1;
+    --text-on-beige: #E3CDB5;
+    --text-positive: #D1F0DB;
+    --text-warning: #FFE0CC;
+    --text-negative: #F7D0C9;
+
+    --border-default: #4B4A48;
+    --border-subtle: #393837;
+    --border-subtlest: #272625;
+    --border-selected: #F6EFF1;
+
+    --shadow-below-1: 0 1px 4px 0 rgba(0,0,0,.6), 0 1px 2px 0 rgba(0,0,0,.6);
+    --shadow-below-2: 0 2px 8px 0 rgba(0,0,0,.8);
+    --shadow-below-5: 0 8px 32px 0 rgba(0,0,0,.6), 0 8px 24px 0 rgba(0,0,0,.6);
+    --state-04: rgba(255,255,255,.06);
+    --state-08: rgba(255,255,255,.10);
+  }
+
+  * { box-sizing: border-box; }
+  html, body { height: 100%; }
+  body {
+    margin: 0; font-family: var(--font); background: var(--bg-secondary); color: var(--text-primary);
+    font-size: 14px; line-height: 20px; letter-spacing: 0;
+    -webkit-font-smoothing: antialiased;
+  }
+  button, input { font: inherit; letter-spacing: 0; }
+  button { cursor: pointer; }
+  button:disabled { cursor: not-allowed; }
+  .fw-600 { font-weight: 600; }
+  .muted { color: var(--text-tertiary); }
+
+  /* ---------- Top navbar (60px) ---------- */
+  .navbar {
+    height: 60px; background: var(--bg-primary); border-bottom: 1px solid var(--border-default);
+    display: flex; align-items: center; justify-content: space-between; padding: 0 24px;
+    position: sticky; top: 0; z-index: 1030;
+  }
+  .brand { display: flex; align-items: center; gap: 10px; font-size: 16px; font-weight: 600; }
+  .brand-mark { width: 24px; height: 24px; border-radius: 6px; background: var(--bg-brand); }
+  .brand small { color: var(--text-tertiary); font-weight: 400; font-size: 14px; margin-left: 4px; }
+  .nav-right { display: flex; align-items: center; gap: 8px; }
+  .account { display: flex; align-items: center; gap: 10px; height: 44px; padding: 0 8px 0 4px; border-radius: 9999px; }
+  .avatar { width: 40px; height: 40px; border-radius: 9999px; background: #E8D7DD; color: #5C1131; display: grid; place-items: center; font-weight: 600; font-size: 14px; }
+  .account .who { text-align: left; line-height: 16px; }
+  .account .who b { font-size: 14px; font-weight: 500; display: block; }
+  .account .who small { font-size: 12px; color: var(--text-tertiary); }
+
+  /* ---------- Buttons (§6.2) ---------- */
+  .btn {
+    height: 40px; padding: 10px 16px; border-radius: 9999px; border: 1px solid transparent;
+    font-size: 14px; line-height: 20px; font-weight: 500; display: inline-flex; align-items: center; gap: 8px;
+    background: var(--bg-primary); color: var(--text-primary); white-space: nowrap; transition: background .15s;
+  }
+  .btn-sm { height: 32px; padding: 6px 12px; font-size: 12px; line-height: 16px; }
+  .btn-primary { background: var(--bg-brand); color: #FAFAFA; }
+  .btn-primary:hover:not(:disabled) { background: #C90D39; }
+  .btn-primary:disabled { background: var(--bg-disabled); color: var(--text-disabled); }
+  .btn-secondary { background: var(--bg-disabled); color: var(--text-primary); }
+  .btn-secondary:hover:not(:disabled) { background: var(--bg-tertiary); }
+  .btn-tertiary { background: var(--bg-primary); color: var(--text-action); border-color: var(--border-default); }
+  .btn-tertiary:hover:not(:disabled) { background: var(--bg-secondary); }
+  .btn-ghost { background: transparent; color: var(--text-action); border-color: var(--text-action); }
+  .btn-ghost:hover:not(:disabled) { background: var(--state-04); }
+  .btn-ghost-inverse { background: transparent; color: var(--text-always-light); border-color: var(--text-always-light); }
+  .btn-ghost-inverse:hover { background: rgba(255,255,255,.08); }
+  .btn-link { background: none; border: none; color: var(--text-action); padding: 0 6px; height: 28px; font-size: 14px; border-radius: 9999px; }
+  .btn-link:hover { background: var(--state-04); }
+  .btn-icon { width: 32px; height: 32px; padding: 0; justify-content: center; }
+
+  /* ---------- Hero (burgundy, §5.1 pattern) ---------- */
+  .hero {
+    background: var(--bg-accent-burgundy); color: var(--text-always-light);
+    position: relative; overflow: hidden; padding: 32px 0 128px;
+  }
+  .hero::before {
+    content: ""; position: absolute; inset: 0; pointer-events: none;
+    background: radial-gradient(60% 120% at 85% 0%, rgba(69,11,36,.9), transparent 60%);
+  }
+  .hero-inner { max-width: 1120px; margin: 0 auto; padding: 0 32px; position: relative; display: flex; justify-content: space-between; align-items: flex-end; gap: 32px; flex-wrap: wrap; }
+  .hero h1 { font-size: 24px; line-height: 32px; font-weight: 600; margin: 0 0 6px; }
+  .hero p { margin: 0; font-size: 16px; line-height: 24px; color: var(--text-on-burgundy); }
+  .ws-pill {
+    display: inline-block; margin-bottom: 14px; padding: 4px 8px; border-radius: 4px;
+    background: var(--bg-accent-burgundy-medium); color: var(--text-on-burgundy); font-size: 14px; font-weight: 600;
+  }
+  .kpis { display: flex; gap: 48px; flex-wrap: wrap; }
+  .kpi b { display: block; font-size: 40px; line-height: 52px; font-weight: 400; }
+  .kpi span { font-size: 16px; line-height: 24px; color: var(--text-on-burgundy); }
+
+  /* ---------- Layout with sidebar (§5.2) ---------- */
+  .shell { max-width: 1280px; margin: -96px auto 0; padding: 0 24px 40px; display: grid; grid-template-columns: 240px minmax(0,1fr); gap: 20px; position: relative; align-items: start; }
+  .sidebar { background: var(--bg-primary); border: 1px solid var(--border-default); border-radius: 24px; padding: 20px 16px; box-shadow: var(--shadow-below-1); }
+  .sidebar h3 { font-size: 20px; line-height: 28px; font-weight: 600; margin: 0 8px 14px; }
+  .side-item {
+    height: 48px; width: 100%; padding: 0 12px; border-radius: 12px; border: none; background: transparent;
+    display: flex; align-items: center; gap: 12px; color: var(--text-tertiary); font-size: 14px; text-align: left;
+  }
+  .side-item:hover { background: var(--state-04); }
+  .side-item[aria-current="page"] { background: var(--bg-accent-beige); color: var(--text-on-beige); font-weight: 500; }
+  .side-item .dot { width: 8px; height: 8px; border-radius: 9999px; background: currentColor; opacity: .5; }
+
+  .card { background: var(--bg-primary); border: 1px solid var(--border-default); border-radius: 24px; box-shadow: var(--shadow-below-1); padding: 24px; min-width: 0; }
+  .card-head { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 16px; }
+  .card-head h2 { font-size: 20px; line-height: 28px; font-weight: 600; margin: 0; }
+  .card-head .sub { font-size: 14px; color: var(--text-tertiary); }
+  .toolbar { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin-bottom: 16px; }
+
+  /* ---------- Search pill, chips, segmented (§6.5) ---------- */
+  .search {
+    height: 40px; min-width: 260px; border-radius: 9999px; border: none; padding: 0 16px 0 40px;
+    background: var(--bg-primary); color: var(--text-primary); box-shadow: inset 0 0 0 1px var(--border-default);
+    background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='16' height='16' fill='none' stroke='%23757575' stroke-width='2'><circle cx='7' cy='7' r='5'/><path d='M11 11l3 3'/></svg>");
+    background-repeat: no-repeat; background-position: 14px center;
+  }
+  .search::placeholder { color: var(--text-tertiary); }
+  .search:focus { outline: none; box-shadow: inset 0 0 0 1px var(--border-selected); }
+  .chip {
+    height: 40px; padding: 8px 16px; border-radius: 9999px; border: 1px solid var(--border-default);
+    background: var(--bg-primary); color: var(--text-secondary); font-size: 14px; font-weight: 500; white-space: nowrap;
+  }
+  .chip:hover:not(:disabled) { background: var(--bg-secondary); }
+  .chip.on { background: var(--bg-accent-beige); color: var(--text-on-beige); border-color: var(--bg-accent-beige); }
+  .chip.sm { height: 32px; padding: 4px 12px; font-size: 12px; line-height: 16px; }
+  .chip:disabled { opacity: .5; cursor: not-allowed; }
+  .chip.fixed { background: var(--bg-action); color: var(--text-action); border-color: transparent; cursor: default; }
+  .count { margin-left: auto; font-size: 14px; color: var(--text-tertiary); }
+
+  /* ---------- Data table (§6.8) ---------- */
+  .table-wrap { border: 1px solid var(--border-default); border-radius: 12px; overflow: auto; background: var(--bg-primary); }
+  table { width: 100%; border-collapse: collapse; }
+  th, td { text-align: left; padding: 12px 16px; border-bottom: 1px solid var(--border-subtle); vertical-align: middle; font-size: 14px; line-height: 20px; }
+  th { font-size: 12px; line-height: 16px; font-weight: 500; color: var(--text-tertiary); background: var(--bg-primary); position: sticky; top: 0; z-index: 1; white-space: nowrap; }
+  tbody tr:hover td { background: var(--bg-secondary); }
+  tbody tr:last-child td { border-bottom: none; }
+  tr.sel td { background: var(--bg-accent-beige) !important; }
+  tr.dim td { color: var(--text-tertiary); }
+  td.meta { color: var(--text-tertiary); }
+  input[type=checkbox] { width: 16px; height: 16px; accent-color: var(--text-action); cursor: pointer; }
+  input[type=checkbox]:disabled { cursor: not-allowed; }
+
+  /* ---------- Badges (§6.8, pill, caption-1) ---------- */
+  .badge { display: inline-flex; align-items: center; padding: 2px 8px; border-radius: 9999px; font-size: 12px; line-height: 16px; font-weight: 500; white-space: nowrap; }
+  .b-ready { background: var(--light-positive); color: var(--text-positive); }
+  .b-exist { background: var(--bg-tertiary); color: var(--text-secondary); }
+  .b-dup { background: var(--light-warning); color: var(--text-warning); }
+  .b-err { background: var(--light-negative); color: var(--text-negative); }
+  .role-tag { display: inline-flex; padding: 2px 8px; border-radius: 9999px; background: var(--bg-action); color: var(--text-action); font-size: 12px; line-height: 16px; font-weight: 500; margin-right: 4px; }
+
+  .empty { padding: 48px 16px; text-align: center; color: var(--text-tertiary); }
+  .empty b { display: block; color: var(--text-primary); font-size: 14px; font-weight: 500; margin-bottom: 4px; }
+  .empty span { font-size: 12px; line-height: 16px; }
+
+  /* ---------- Dropdown (§6.7) ---------- */
+  .menu-wrap { position: relative; }
+  .dropdown {
+    position: absolute; right: 0; top: 48px; width: 240px; padding: 4px; z-index: 1030; display: none;
+    background: var(--bg-primary); border: 1px solid var(--border-default); border-radius: 12px; box-shadow: var(--shadow-below-2);
+  }
+  .dropdown.open { display: block; }
+  .dropdown button { width: 100%; text-align: left; padding: 12px; border-radius: 12px; border: none; background: none; color: var(--text-primary); font-size: 14px; display: flex; gap: 8px; align-items: center; }
+  .dropdown button:hover { background: var(--state-04); }
+
+  /* ---------- Modal (§4 elevation below-5, §8 radius 24) ---------- */
+  .overlay { position: fixed; inset: 0; background: var(--overlay); display: none; align-items: center; justify-content: center; padding: 16px; z-index: 1055; }
+  .overlay.open { display: flex; }
+  .modal {
+    background: var(--bg-primary); border-radius: 24px; width: 100%; max-width: 980px; max-height: 92vh;
+    display: flex; flex-direction: column; box-shadow: var(--shadow-below-5); border: 1px solid var(--border-default);
+  }
+  .modal.sm { max-width: 460px; }
+  .modal-head { padding: 20px 24px; border-bottom: 1px solid var(--border-subtle); display: flex; justify-content: space-between; align-items: center; }
+  .modal-head h2 { margin: 0; font-size: 20px; line-height: 28px; font-weight: 600; }
+  .modal-body { padding: 24px; overflow: auto; }
+  .modal-foot { padding: 16px 24px; border-top: 1px solid var(--border-subtle); display: flex; justify-content: flex-end; gap: 8px; align-items: center; }
+  .x { width: 32px; height: 32px; border-radius: 9999px; border: none; background: transparent; color: var(--text-tertiary); font-size: 20px; line-height: 1; }
+  .x:hover { background: var(--state-08); }
+
+  .steps { display: flex; gap: 8px; margin-bottom: 20px; flex-wrap: wrap; }
+  .steps span { height: 32px; display: inline-flex; align-items: center; padding: 0 14px; border-radius: 9999px; background: var(--bg-secondary); border: 1px solid var(--border-default); font-size: 12px; color: var(--text-tertiary); }
+  .steps span.active { background: var(--bg-accent-beige); color: var(--text-on-beige); border-color: var(--bg-accent-beige); font-weight: 500; }
+
+  .notice { border-radius: 12px; padding: 12px 16px; font-size: 14px; line-height: 20px; margin-bottom: 16px; }
+  .notice.info { background: var(--light-info); color: var(--text-primary); }
+  .notice.err { background: var(--light-negative); color: var(--text-negative); }
+  .notice.warn { background: var(--light-warning); color: var(--text-warning); }
+
+  .dropzone { border: 1px dashed var(--border-default); border-radius: 24px; padding: 40px 24px; text-align: center; background: var(--bg-secondary); transition: border-color .15s, background .15s; }
+  .dropzone.drag { border-color: var(--border-selected); background: var(--bg-accent-beige); }
+  .dropzone b { font-size: 14px; font-weight: 500; display: block; margin-bottom: 4px; }
+  .dropzone p { margin: 0 0 12px; font-size: 12px; line-height: 16px; color: var(--text-tertiary); }
+
+  .batchbar { display: flex; align-items: center; gap: 8px; padding: 10px 12px; background: var(--bg-action); border-radius: 12px; margin-bottom: 12px; flex-wrap: wrap; }
+  .batchbar .lbl { font-weight: 500; color: var(--text-action); margin-right: 4px; }
+  .batchbar .muted { font-size: 12px; }
+
+  .kpi-row { display: grid; grid-template-columns: repeat(4, minmax(0,1fr)); gap: 12px; margin-bottom: 16px; }
+  .kpi-box { border: 1px solid var(--border-default); border-radius: 16px; padding: 12px 16px; }
+  .kpi-box b { display: block; font-size: 24px; line-height: 32px; font-weight: 400; }
+  .kpi-box small { font-size: 12px; line-height: 16px; color: var(--text-tertiary); }
+
+  .preview-wrap { border: 1px solid var(--border-default); border-radius: 12px; max-height: 380px; overflow: auto; }
+  .hint { margin-top: 10px; font-size: 12px; line-height: 16px; color: var(--text-tertiary); }
+
+  .progress { height: 8px; background: var(--bg-tertiary); border-radius: 9999px; overflow: hidden; margin: 12px 0; }
+  .progress > div { height: 100%; background: var(--bg-accent-burgundy); width: 0%; transition: width .2s; border-radius: 9999px; }
+  .result-title { font-size: 20px; line-height: 28px; font-weight: 600; margin: 0 0 8px; }
+  .result-title.ok { color: var(--text-positive); }
+  .result-title.err { color: var(--text-negative); }
+  .result-line { margin: 6px 0; font-size: 14px; line-height: 20px; }
+  .result-line b { font-weight: 600; }
+
+  /* Theme toggle */
+  .theme-btn { font-size: 12px; }
+
+  @media (max-width: 900px) {
+    .shell { grid-template-columns: 1fr; margin-top: -64px; }
+    .sidebar { display: none; }
+    .kpi-row { grid-template-columns: repeat(2, minmax(0,1fr)); }
+    .account .who { display: none; }
+    .search { min-width: 0; width: 100%; }
+  }
+</style>
+</head>
+<body>
+
+<header class="navbar">
+  <div class="brand"><div class="brand-mark"></div>Privy Enterprise <small>Acme Indonesia Tbk</small></div>
+  <div class="nav-right">
+    <button class="btn btn-tertiary btn-sm" id="themeBtn">Dark mode</button>
+    <div class="account">
+      <div class="avatar">RK</div>
+      <div class="who"><b>Rina Kartika</b><small>Enterprise Admin</small></div>
+    </div>
+  </div>
+</header>
+
+<section class="hero">
+  <div class="hero-inner">
+    <div>
+      <span class="ws-pill">Workspace: Acme Indonesia</span>
+      <h1>Members</h1>
+      <p>Manage who has access to your enterprise workspace.</p>
+    </div>
+    <div class="kpis">
+      <div class="kpi"><b id="kTotal">0</b><span>Total members</span></div>
+      <div class="kpi"><b id="kSeats">0</b><span>Seats remaining</span></div>
+      <div class="kpi"><b id="kLast">–</b><span>Last bulk import</span></div>
+    </div>
+  </div>
+</section>
+
+<div class="shell">
+  <aside class="sidebar">
+    <h3>Admin</h3>
+    <button class="side-item" aria-current="page"><span class="dot"></span>Members</button>
+    <button class="side-item"><span class="dot"></span>Positions</button>
+    <button class="side-item"><span class="dot"></span>Departments</button>
+    <button class="side-item"><span class="dot"></span>Roles & permissions</button>
+    <button class="side-item"><span class="dot"></span>Settings</button>
+  </aside>
+
+  <main class="card">
+    <div class="card-head">
+      <div>
+        <h2>Member list</h2>
+        <div class="sub" id="subLabel"></div>
+      </div>
+      <div class="menu-wrap">
+        <button class="btn btn-tertiary" id="addMenuBtn">+ Add member</button>
+        <div class="dropdown" id="addMenu">
+          <button id="menuSingle">Add member</button>
+          <button id="menuBulk">Bulk add members</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="toolbar">
+      <input type="search" class="search" id="search" placeholder="Search name, PrivyID, employee no., position" />
+      <button class="btn btn-tertiary btn-icon" id="refreshBtn" title="Reset demo data" aria-label="Reset demo data">↻</button>
+      <span class="count" id="countLabel"></span>
+    </div>
+
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Name</th><th>PrivyID</th><th>Employee no.</th><th>Role</th><th>Position</th><th>Department</th>
+          </tr>
+        </thead>
+        <tbody id="memberBody"></tbody>
+      </table>
+    </div>
+  </main>
+</div>
+
+<!-- Bulk Add Modal -->
+<div class="overlay" id="bulkOverlay">
+  <div class="modal">
+    <div class="modal-head">
+      <h2>Bulk add members</h2>
+      <button class="x" data-close="bulkOverlay" aria-label="Close">×</button>
+    </div>
+
+    <!-- Step 1: Upload -->
+    <div class="modal-body" id="stepUpload">
+      <div class="steps"><span class="active">1. Upload CSV</span><span>2. Preview & roles</span><span>3. Result</span></div>
+
+      <div class="notice info">
+        Required columns: <b>privyid</b>, <b>position</b>. Optional: <b>employee_number</b>. Max 5 MB and 500 rows per file.
+        Every new member gets the default <b>User</b> role, and departments are mapped from position automatically.
+      </div>
+
+      <div style="display:flex; justify-content:flex-end; margin-bottom:12px;">
+        <button class="btn btn-tertiary" id="downloadTpl">Download CSV template</button>
+      </div>
+
+      <div class="dropzone" id="dropzone">
+        <b>Drag and drop your CSV here</b>
+        <p>or browse from your device · .csv only</p>
+        <button class="btn btn-secondary" id="pickBtn">Browse file</button>
+        <input type="file" id="fileInput" accept=".csv" hidden />
+      </div>
+      <div id="uploadError" style="margin-top:12px;"></div>
+    </div>
+
+    <!-- Step 2: Preview -->
+    <div class="modal-body" id="stepPreview" style="display:none;">
+      <div class="steps"><span>1. Upload CSV</span><span class="active">2. Preview & roles</span><span>3. Result</span></div>
+
+      <div class="kpi-row">
+        <div class="kpi-box"><b id="pReady">0</b><small>Ready to add</small></div>
+        <div class="kpi-box"><b id="pExist">0</b><small>Already exist</small></div>
+        <div class="kpi-box"><b id="pDup">0</b><small>Duplicate</small></div>
+        <div class="kpi-box"><b id="pInvalid">0</b><small>Invalid PrivyID / position</small></div>
+      </div>
+
+      <div id="quotaMsg"></div>
+
+      <div class="toolbar" style="margin-bottom:12px;" id="filterRow"></div>
+
+      <div class="batchbar" id="batchBar">
+        <span class="lbl" id="selCount">0 selected</span>
+        <span class="muted">Apply role to selected:</span>
+        <button class="chip sm" data-batch="Admin">Admin</button>
+        <button class="chip sm" data-batch="Reviewer">Reviewer</button>
+        <button class="chip sm" data-batch="Stamper">Stamper</button>
+        <button class="btn-link" id="selAll">Select all valid</button>
+        <button class="btn-link" id="selNone">Clear</button>
+      </div>
+
+      <div class="preview-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th style="width:44px;"><input type="checkbox" id="checkAll" aria-label="Select all valid rows" /></th>
+              <th>Full name</th><th>PrivyID</th><th>Employee no.</th><th>Position</th><th>Department</th><th>Role</th><th>Status</th>
+            </tr>
+          </thead>
+          <tbody id="previewBody"></tbody>
+        </table>
+      </div>
+      <div class="hint">Only Ready to add rows are imported. Duplicate rows keep the first entry. Already exist, Invalid PrivyID and Invalid Position rows are skipped.</div>
+    </div>
+
+    <!-- Step 3: Processing / Result -->
+    <div class="modal-body" id="stepResult" style="display:none;">
+      <div class="steps"><span>1. Upload CSV</span><span>2. Preview & roles</span><span class="active">3. Result</span></div>
+      <div id="processing">
+        <p class="result-title" style="color:var(--text-primary);">Processing import…</p>
+        <div class="progress"><div id="progBar"></div></div>
+        <div class="muted" id="progText"></div>
+      </div>
+      <div id="resultBox" style="display:none;"></div>
+    </div>
+
+    <div class="modal-foot">
+      <button class="btn btn-secondary" data-close="bulkOverlay" id="cancelBtn">Cancel</button>
+      <button class="btn btn-tertiary" id="backBtn" style="display:none;">Back</button>
+      <button class="btn btn-primary" id="submitBtn" style="display:none;">Add (0) members</button>
+      <button class="btn btn-primary" id="doneBtn" style="display:none;">Done</button>
+    </div>
+  </div>
+</div>
+
+<!-- Single add placeholder -->
+<div class="overlay" id="singleOverlay">
+  <div class="modal sm">
+    <div class="modal-head"><h2>Add member</h2><button class="x" data-close="singleOverlay" aria-label="Close">×</button></div>
+    <div class="modal-body muted">Single-member form is out of scope for this prototype.</div>
+    <div class="modal-foot"><button class="btn btn-secondary" data-close="singleOverlay">Close</button></div>
+  </div>
+</div>
+
+<script>
+(() => {
+  // ---------- Mock data ----------
+  const PRIVY_DB = {
+    PRIV001: "Rina Kartika", PRIV002: "Budi Santoso", PRIV003: "Dewi Lestari",
+    PRIV004: "Andi Pratama", PRIV005: "Sari Wulandari", PRIV006: "Fajar Nugroho",
+    PRIV007: "Maya Putri", PRIV008: "Rizky Hidayat", PRIV009: "Nadia Ramadhani", PRIV010: "Yoga Saputra",
+  };
+  const POSITION_MASTER = {
+    "Product Manager": "Product", "Software Engineer": "Engineering", "QA Engineer": "Engineering",
+    "UI/UX Designer": "Design", "Data Analyst": "Data", "HR Specialist": "People & Culture", "Finance Staff": "Finance",
+  };
+  const ROLES = ["Admin", "Reviewer", "Stamper"];
+  const TOTAL_SEATS = 12;
+  const initialMembers = () => ([
+    { privyid: "PRIV001", name: "Rina Kartika", empNo: "EMP-0001", roles: ["User", "Admin"], position: "Product Manager", dept: "Product" },
+    { privyid: "PRIV002", name: "Budi Santoso", empNo: "EMP-0002", roles: ["User"], position: "Software Engineer", dept: "Engineering" },
+  ]);
+
+  let members = initialMembers();
+  let lastImport = "–";
+  let importRows = [];
+  let selected = new Set();
+  let filter = "all";
+
+  // ---------- Helpers ----------
+  const $ = id => document.getElementById(id);
+  const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+  const seatsLeft = () => TOTAL_SEATS - members.length;
+  const memberIds = () => new Set(members.map(m => m.privyid));
+  const openModal = id => $(id).classList.add("open");
+  const closeModal = id => $(id).classList.remove("open");
+
+  // ---------- Theme ----------
+  $("themeBtn").onclick = () => {
+    const dark = document.documentElement.classList.toggle("dark");
+    $("themeBtn").textContent = dark ? "Light mode" : "Dark mode";
+  };
+
+  // ---------- Member list ----------
+  function renderMembers() {
+    const q = $("search").value.trim().toLowerCase();
+    const list = members.filter(m => !q || [m.name, m.privyid, m.empNo, m.position, m.dept].join(" ").toLowerCase().includes(q));
+    $("memberBody").innerHTML = list.length ? list.map(m => `
+      <tr>
+        <td class="fw-600">${esc(m.name)}</td>
+        <td class="meta">${esc(m.privyid)}</td>
+        <td class="meta">${esc(m.empNo || "–")}</td>
+        <td>${m.roles.map(r => `<span class="role-tag">${esc(r)}</span>`).join("")}</td>
+        <td>${esc(m.position)}</td>
+        <td class="meta">${esc(m.dept)}</td>
+      </tr>`).join("")
+      : `<tr><td colspan="6"><div class="empty"><b>No members found</b><span>Try a different name, PrivyID or position.</span></div></td></tr>`;
+    $("countLabel").textContent = `${list.length} of ${members.length}`;
+    $("subLabel").textContent = `${members.length} members · ${seatsLeft()} seats remaining`;
+    $("kTotal").textContent = members.length;
+    $("kSeats").textContent = seatsLeft();
+    $("kLast").textContent = lastImport;
+  }
+
+  // ---------- CSV parsing ----------
+  function parseCSVLine(line) {
+    const out = []; let cur = ""; let q = false;
+    for (let i = 0; i < line.length; i++) {
+      const c = line[i];
+      if (c === '"') { if (q && line[i+1] === '"') { cur += '"'; i++; } else q = !q; }
+      else if (c === "," && !q) { out.push(cur); cur = ""; }
+      else cur += c;
+    }
+    out.push(cur);
+    return out.map(s => s.trim());
+  }
+
+  function handleFile(file) {
+    const fail = msg => { $("uploadError").innerHTML = `<div class="notice err">${esc(msg)}</div>`; };
+    $("uploadError").innerHTML = "";
+    if (!file.name.toLowerCase().endsWith(".csv")) return fail("Invalid file format or exceeds maximum limit of 500 rows.");
+    if (file.size > 5 * 1024 * 1024) return fail("Invalid file format or exceeds maximum limit of 500 rows.");
+
+    const reader = new FileReader();
+    reader.onload = e => {
+      const text = e.target.result.replace(/^\uFEFF/, "").replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F]/g, "");
+      const lines = text.split(/\r?\n/).filter(l => l.trim() !== "");
+      if (lines.length < 2) return fail("Invalid file format or exceeds maximum limit of 500 rows.");
+      const headers = parseCSVLine(lines[0]).map(h => h.toLowerCase());
+      if (!headers.includes("privyid") || !headers.includes("position")) return fail("CSV header structure does not match template.");
+      const dataLines = lines.slice(1);
+      if (dataLines.length > 500) return fail("Invalid file format or exceeds maximum limit of 500 rows.");
+
+      const iP = headers.indexOf("privyid"), iPos = headers.indexOf("position"), iE = headers.indexOf("employee_number");
+      buildPreview(dataLines.map(l => {
+        const c = parseCSVLine(l);
+        return { privyid: (c[iP] || "").toUpperCase(), position: c[iPos] || "", empNo: iE >= 0 ? (c[iE] || "") : "" };
+      }));
+    };
+    reader.readAsText(file, "UTF-8");
+  }
+
+  // ---------- Validation (PRD §4.4) ----------
+  function buildPreview(raw) {
+    const existing = memberIds();
+    const seen = new Set();
+    importRows = raw.map((r, idx) => {
+      const row = { ...r, idx: idx + 1, name: PRIVY_DB[r.privyid] || null, dept: POSITION_MASTER[r.position] || null, roles: ["User"] };
+      if (!/^PRIV\d{3,}$/.test(r.privyid) || !PRIVY_DB[r.privyid]) row.status = "invalid_privy";
+      else if (!POSITION_MASTER[r.position]) row.status = "invalid_position";
+      else if (existing.has(r.privyid)) row.status = "exist";
+      else if (seen.has(r.privyid)) row.status = "dup";
+      else { row.status = "ready"; seen.add(r.privyid); }
+      row.selectable = row.status === "ready";
+      return row;
+    });
+    selected = new Set(importRows.filter(r => r.selectable).map(r => r.idx));
+    filter = "all";
+    renderFilters();
+    renderPreview();
+    $("stepUpload").style.display = "none";
+    $("stepPreview").style.display = "block";
+    $("backBtn").style.display = "inline-flex";
+    $("submitBtn").style.display = "inline-flex";
+    $("doneBtn").style.display = "none";
+  }
+
+  const STATUS = {
+    ready:            { label: "Ready to add",     cls: "b-ready", key: "ready" },
+    exist:            { label: "Already exist",    cls: "b-exist", key: "exist" },
+    dup:              { label: "Duplicate",        cls: "b-dup",   key: "dup" },
+    invalid_privy:    { label: "Invalid PrivyID",  cls: "b-err",   key: "invalid" },
+    invalid_position: { label: "Invalid position", cls: "b-err",   key: "invalid" },
+  };
+  const FILTERS = [
+    ["all", "All"], ["ready", "Ready to add"], ["exist", "Already exist"], ["dup", "Duplicate"], ["invalid", "Invalid"],
+  ];
+
+  function renderFilters() {
+    const counts = { all: importRows.length, ready: 0, exist: 0, dup: 0, invalid: 0 };
+    importRows.forEach(r => counts[STATUS[r.status].key]++);
+    $("filterRow").innerHTML = FILTERS.map(([k, label]) =>
+      `<button class="chip ${filter === k ? "on" : ""}" data-filter="${k}">${label} · ${counts[k]}</button>`
+    ).join("");
+  }
+
+  function renderPreview() {
+    const counts = { ready: 0, exist: 0, dup: 0, invalid: 0 };
+    importRows.forEach(r => counts[STATUS[r.status].key] !== undefined && counts[STATUS[r.status].key]++);
+    $("pReady").textContent = counts.ready;
+    $("pExist").textContent = counts.exist;
+    $("pDup").textContent = counts.dup;
+    $("pInvalid").textContent = counts.invalid;
+
+    const visible = importRows.filter(r => filter === "all" || STATUS[r.status].key === filter);
+    $("previewBody").innerHTML = visible.map(r => {
+      const st = STATUS[r.status];
+      const isSel = selected.has(r.idx);
+      const rolesHtml = ["User", ...ROLES].map(role => {
+        if (role === "User") return `<span class="chip sm fixed" title="Default role">User</span>`;
+        const on = r.roles.includes(role);
+        return `<button class="chip sm ${on ? "on" : ""}" data-row="${r.idx}" data-role="${role}" ${r.selectable ? "" : "disabled"}>${role}</button>`;
+      }).join(" ");
+      return `
+        <tr class="${isSel ? "sel" : ""} ${r.selectable ? "" : "dim"}">
+          <td><input type="checkbox" data-sel="${r.idx}" ${isSel ? "checked" : ""} ${r.selectable ? "" : "disabled"} /></td>
+          <td class="fw-600">${r.name ? esc(r.name) : `<span class="muted">User not found</span>`}</td>
+          <td class="meta">${esc(r.privyid || "–")}</td>
+          <td class="meta">${esc(r.empNo || "–")}</td>
+          <td>${esc(r.position || "–")}</td>
+          <td class="meta">${esc(r.dept || "–")}</td>
+          <td style="white-space:nowrap;">${rolesHtml}</td>
+          <td><span class="badge ${st.cls}">${st.label}</span></td>
+        </tr>`;
+    }).join("") || `<tr><td colspan="8"><div class="empty"><b>No rows in this view</b><span>Change the filter to see other rows.</span></div></td></tr>`;
+
+    const selReady = [...selected].filter(i => importRows[i-1].selectable).length;
+    $("selCount").textContent = `${selReady} selected`;
+    const visibleReady = visible.filter(r => r.selectable);
+    $("checkAll").checked = visibleReady.length > 0 && visibleReady.every(r => selected.has(r.idx));
+
+    const left = seatsLeft();
+    $("submitBtn").textContent = `Add (${selReady}) members`;
+    if (selReady > left) {
+      $("quotaMsg").innerHTML = `<div class="notice err">Insufficient seat quota (${left} left) to add (${selReady}) members.</div>`;
+      $("submitBtn").disabled = true;
+    } else {
+      $("quotaMsg").innerHTML = "";
+      $("submitBtn").disabled = selReady === 0;
+    }
+    renderFilters();
+  }
+
+  // ---------- Preview interactions ----------
+  $("filterRow").addEventListener("click", e => {
+    const b = e.target.closest("[data-filter]");
+    if (!b) return;
+    filter = b.dataset.filter;
+    renderPreview();
+  });
+  $("previewBody").addEventListener("change", e => {
+    const t = e.target;
+    if (t.dataset.sel) {
+      const i = +t.dataset.sel;
+      t.checked ? selected.add(i) : selected.delete(i);
+      renderPreview();
+    }
+  });
+  $("previewBody").addEventListener("click", e => {
+    const b = e.target.closest("button[data-role]");
+    if (!b || b.disabled) return;
+    const row = importRows[+b.dataset.row - 1];
+    const role = b.dataset.role;
+    row.roles = row.roles.includes(role) ? row.roles.filter(r => r !== role) : [...row.roles, role];
+    renderPreview();
+  });
+  $("checkAll").addEventListener("change", e => {
+    const visibleReady = importRows.filter(r => r.selectable && (filter === "all" || STATUS[r.status].key === filter));
+    visibleReady.forEach(r => e.target.checked ? selected.add(r.idx) : selected.delete(r.idx));
+    renderPreview();
+  });
+  $("selAll").onclick = () => { importRows.filter(r => r.selectable).forEach(r => selected.add(r.idx)); renderPreview(); };
+  $("selNone").onclick = () => { selected = new Set(); renderPreview(); };
+  document.querySelectorAll("[data-batch]").forEach(btn => btn.onclick = () => {
+    const role = btn.dataset.batch;
+    const targets = importRows.filter(r => selected.has(r.idx) && r.selectable);
+    if (!targets.length) return;
+    const allOn = targets.every(r => r.roles.includes(role));
+    targets.forEach(r => { r.roles = allOn ? r.roles.filter(x => x !== role) : [...new Set([...r.roles, role])]; });
+    renderPreview();
+  });
+
+  // ---------- Submit (PRD §4.5) ----------
+  function submit() {
+    const toImport = importRows.filter(r => selected.has(r.idx) && r.selectable);
+    const existingCount = importRows.filter(r => r.status === "exist").length;
+    const dupCount = importRows.filter(r => r.status === "dup").length;
+    const invalidCount = importRows.filter(r => r.status.startsWith("invalid")).length;
+    const skippedCount = importRows.length - toImport.length;
+
+    $("stepPreview").style.display = "none";
+    $("stepResult").style.display = "block";
+    $("backBtn").style.display = "none";
+    $("submitBtn").style.display = "none";
+    $("cancelBtn").style.display = "none";
+    $("processing").style.display = "block";
+    $("resultBox").style.display = "none";
+    $("doneBtn").style.display = "none";
+
+    const total = toImport.length;
+    let done = 0;
+    const finish = () => {
+      toImport.forEach(r => members.push({ privyid: r.privyid, name: r.name, empNo: r.empNo, roles: [...r.roles], position: r.position, dept: r.dept }));
+      lastImport = new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+      renderMembers();
+      $("processing").style.display = "none";
+      let html;
+      if (total === 0) {
+        html = `<p class="result-title err">Failed to process bulk import</p>
+                <p class="result-line muted">No valid rows to import. Please verify your CSV file.</p>`;
+      } else if (skippedCount === 0) {
+        html = `<p class="result-title ok">Successfully added ${total} new members</p>
+                <p class="result-line muted">All valid rows have been successfully added to the enterprise.</p>`;
+      } else {
+        html = `<p class="result-title ok">Import process completed: ${total} successfully added</p>
+                <p class="result-line">• <b>${total}</b> new members added successfully.</p>
+                <p class="result-line">• <b>${existingCount}</b> records skipped (already exist).</p>
+                <p class="result-line">• <b>${dupCount}</b> duplicate records merged automatically.</p>
+                <p class="result-line">• <b>${invalidCount}</b> rows rejected (invalid PrivyID or position).</p>
+                <p class="result-line muted">Verify the new members in the member list.</p>`;
+      }
+      $("resultBox").innerHTML = html;
+      $("resultBox").style.display = "block";
+      $("cancelBtn").style.display = "none";
+      $("doneBtn").style.display = "inline-flex";
+    };
+    if (total === 0) return finish();
+
+    const showProgress = total > 50;
+    if (!showProgress) { $("progBar").style.width = "100%"; $("progText").textContent = `Processing ${total} rows…`; return setTimeout(finish, 400); }
+    const step = () => {
+      done = Math.min(total, done + Math.max(1, Math.ceil(total / 12)));
+      $("progBar").style.width = (done / total) * 100 + "%";
+      $("progText").textContent = `Processing ${done} of ${total} rows…`;
+      if (done < total) return setTimeout(step, 180);
+      finish();
+    };
+    step();
+  }
+
+  // ---------- Template ----------
+  $("downloadTpl").onclick = () => {
+    const csv = "privyid,position,employee_number\nPRIV009,Product Manager,EMP-0101\nPRIV010,Software Engineer,EMP-0102\n";
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(new Blob([csv], { type: "text/csv;charset=utf-8;" }));
+    a.download = "bulk_add_members_template.csv";
+    document.body.appendChild(a); a.click(); a.remove();
+  };
+
+  // ---------- Upload wiring ----------
+  const dz = $("dropzone");
+  ["dragenter", "dragover"].forEach(ev => dz.addEventListener(ev, e => { e.preventDefault(); dz.classList.add("drag"); }));
+  ["dragleave", "drop"].forEach(ev => dz.addEventListener(ev, e => { e.preventDefault(); dz.classList.remove("drag"); }));
+  dz.addEventListener("drop", e => { const f = e.dataTransfer.files[0]; if (f) handleFile(f); });
+  $("pickBtn").onclick = () => $("fileInput").click();
+  $("fileInput").onchange = e => { const f = e.target.files[0]; if (f) handleFile(f); e.target.value = ""; };
+
+  // ---------- Modal navigation ----------
+  function openBulk() {
+    $("uploadError").innerHTML = "";
+    $("stepUpload").style.display = "block";
+    $("stepPreview").style.display = "none";
+    $("stepResult").style.display = "none";
+    $("backBtn").style.display = "none";
+    $("submitBtn").style.display = "none";
+    $("doneBtn").style.display = "none";
+    $("cancelBtn").style.display = "inline-flex";
+    openModal("bulkOverlay");
+  }
+  $("backBtn").onclick = () => {
+    $("stepPreview").style.display = "none";
+    $("stepUpload").style.display = "block";
+    $("backBtn").style.display = "none";
+    $("submitBtn").style.display = "none";
+  };
+  $("submitBtn").onclick = submit;
+  $("doneBtn").onclick = () => closeModal("bulkOverlay");
+  document.querySelectorAll("[data-close]").forEach(b => b.onclick = () => closeModal(b.dataset.close));
+  document.querySelectorAll(".overlay").forEach(o => o.addEventListener("click", e => {
+    if (e.target === o && o.id !== "bulkOverlay") closeModal(o.id);
+  }));
+
+  // Add menu
+  $("addMenuBtn").onclick = e => { e.stopPropagation(); $("addMenu").classList.toggle("open"); };
+  document.addEventListener("click", () => $("addMenu").classList.remove("open"));
+  $("menuBulk").onclick = () => { $("addMenu").classList.remove("open"); openBulk(); };
+  $("menuSingle").onclick = () => { $("addMenu").classList.remove("open"); openModal("singleOverlay"); };
+
+  $("search").addEventListener("input", renderMembers);
+  $("refreshBtn").onclick = () => { members = initialMembers(); lastImport = "–"; renderMembers(); };
+
+  renderMembers();
+})();
+</script>
+</body>
+</html>

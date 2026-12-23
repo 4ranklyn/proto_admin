@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <title>Bulk Add Members – Enterprise Admin Console (Prototype v2)</title>
 <style>
-  /* ---------- Persona 2.0 semantic tokens (from design.md §2) ---------- */
+  /* ---------- Persona 2.0 semantic tokens (from trustee-council/design.md §2, stg-sign.privyid.com) ---------- */
   :root {
     --bg-primary: #FFFFFF;
     --bg-secondary: #FAFAFA;
@@ -35,6 +35,7 @@
     --text-positive: #36A159;
     --text-warning: #D65600;
     --text-negative: #BB331B;
+    --text-info: #407996;
 
     --border-default: #E5E6E6;
     --border-subtle: #F2F2F3;
@@ -45,11 +46,16 @@
     --shadow-2: rgba(39, 38, 37, .08);
     --shadow-below-1: 0 1px 4px 0 rgba(39,38,37,.08), 0 1px 2px 0 rgba(39,38,37,.06);
     --shadow-below-2: 0 2px 8px 0 rgba(39,38,37,.08);
+    --shadow-below-3: 0 3px 16px 0 rgba(39,38,37,.08);
     --shadow-below-5: 0 8px 32px 0 rgba(39,38,37,.06), 0 8px 24px 0 rgba(39,38,37,.06);
 
     --state-04: rgba(0,0,0,.04);
     --state-08: rgba(0,0,0,.08);
+    --state-10: rgba(0,0,0,.10);
     --overlay: rgba(0,0,0,.6);
+    --z-sticky: 1030;
+    --z-modal: 1055;
+    --z-overlay: 1065;
     --font: "Google Sans Flex", system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   }
   html.dark {
@@ -59,6 +65,7 @@
     --bg-disabled: #393837;
     --bg-action: #450B24;
     --bg-accent-burgundy: #5C1131;
+    --bg-accent-burgundy-medium: #450B24;
     --bg-accent-beige: #332D25;
     --bg-accent-beige-medium: #433B32;
     --bg-inverse: #FFFFFF;
@@ -76,6 +83,7 @@
     --text-positive: #D1F0DB;
     --text-warning: #FFE0CC;
     --text-negative: #F7D0C9;
+    --text-info: #D4E4ED;
 
     --border-default: #4B4A48;
     --border-subtle: #393837;
@@ -84,9 +92,11 @@
 
     --shadow-below-1: 0 1px 4px 0 rgba(0,0,0,.6), 0 1px 2px 0 rgba(0,0,0,.6);
     --shadow-below-2: 0 2px 8px 0 rgba(0,0,0,.8);
+    --shadow-below-3: 0 3px 16px 0 rgba(0,0,0,.8);
     --shadow-below-5: 0 8px 32px 0 rgba(0,0,0,.6), 0 8px 24px 0 rgba(0,0,0,.6);
     --state-04: rgba(255,255,255,.06);
     --state-08: rgba(255,255,255,.10);
+    --state-10: rgba(255,255,255,.12);
   }
 
   * { box-sizing: border-box; }
@@ -127,11 +137,13 @@
   .btn-sm { height: 32px; padding: 6px 12px; font-size: 12px; line-height: 16px; }
   .btn-primary { background: var(--bg-brand); color: #FAFAFA; }
   .btn-primary:hover:not(:disabled) { background: #C90D39; }
+  .btn-primary:active:not(:disabled) { background: #A71134; }
   .btn-primary:disabled { background: var(--bg-disabled); color: var(--text-disabled); }
   .btn-secondary { background: var(--bg-disabled); color: var(--text-primary); }
   .btn-secondary:hover:not(:disabled) { background: var(--bg-tertiary); }
-  .btn-tertiary { background: var(--bg-primary); color: var(--text-action); border-color: var(--border-default); }
+  .btn-tertiary { background: var(--bg-primary); color: var(--text-action); border-color: transparent; }
   .btn-tertiary:hover:not(:disabled) { background: var(--bg-secondary); }
+  .btn-tertiary:active:not(:disabled) { background: var(--bg-tertiary); }
   .btn-ghost { background: transparent; color: var(--text-action); border-color: var(--text-action); }
   .btn-ghost:hover:not(:disabled) { background: var(--state-04); }
   .btn-ghost-inverse { background: transparent; color: var(--text-always-light); border-color: var(--text-always-light); }
@@ -143,13 +155,13 @@
   /* ---------- Hero (burgundy, §5.1 pattern) ---------- */
   .hero {
     background: var(--bg-accent-burgundy); color: var(--text-always-light);
-    position: relative; overflow: hidden; padding: 32px 0 128px;
+    position: relative; overflow: hidden; padding: 40px 0 128px;
   }
   .hero::before {
     content: ""; position: absolute; inset: 0; pointer-events: none;
-    background: radial-gradient(60% 120% at 85% 0%, rgba(69,11,36,.9), transparent 60%);
+    background: radial-gradient(60% 120% at 85% 0%, rgba(69,11,36,.92), transparent 62%);
   }
-  .hero-inner { max-width: 1120px; margin: 0 auto; padding: 0 32px; position: relative; display: flex; justify-content: space-between; align-items: flex-end; gap: 32px; flex-wrap: wrap; }
+  .hero-inner { max-width: 1120px; margin: 0 auto; padding: 0 64px; position: relative; display: flex; justify-content: space-between; align-items: flex-end; gap: 32px; flex-wrap: wrap; }
   .hero h1 { font-size: 24px; line-height: 32px; font-weight: 600; margin: 0 0 6px; }
   .hero p { margin: 0; font-size: 16px; line-height: 24px; color: var(--text-on-burgundy); }
   .ws-pill {
@@ -161,9 +173,9 @@
   .kpi span { font-size: 16px; line-height: 24px; color: var(--text-on-burgundy); }
 
   /* ---------- Layout with sidebar (§5.2) ---------- */
-  .shell { max-width: 1280px; margin: -96px auto 0; padding: 0 24px 40px; display: grid; grid-template-columns: 240px minmax(0,1fr); gap: 20px; position: relative; align-items: start; }
-  .sidebar { background: var(--bg-primary); border: 1px solid var(--border-default); border-radius: 24px; padding: 20px 16px; box-shadow: var(--shadow-below-1); }
-  .sidebar h3 { font-size: 20px; line-height: 28px; font-weight: 600; margin: 0 8px 14px; }
+  .shell { max-width: 1280px; margin: -96px auto 0; padding: 0 24px 40px; display: grid; grid-template-columns: 292px minmax(0,1fr); gap: 20px; position: relative; align-items: start; }
+  .sidebar { background: var(--bg-primary); border: 1px solid var(--border-default); border-radius: 24px; padding: 24px 32px; box-shadow: var(--shadow-below-1); display: flex; flex-direction: column; gap: 4px; }
+  .sidebar h3 { font-size: 20px; line-height: 28px; font-weight: 600; margin: 0 0 12px; }
   .side-item {
     height: 48px; width: 100%; padding: 0 12px; border-radius: 12px; border: none; background: transparent;
     display: flex; align-items: center; gap: 12px; color: var(--text-tertiary); font-size: 14px; text-align: left;
@@ -199,7 +211,7 @@
   .count { margin-left: auto; font-size: 14px; color: var(--text-tertiary); }
 
   /* ---------- Data table (§6.8) ---------- */
-  .table-wrap { border: 1px solid var(--border-default); border-radius: 12px; overflow: auto; background: var(--bg-primary); }
+  .table-wrap { border: 1px solid var(--border-default); border-radius: 12px; overflow: auto; background: var(--bg-primary); isolation: isolate; }
   table { width: 100%; border-collapse: collapse; }
   th, td { text-align: left; padding: 12px 16px; border-bottom: 1px solid var(--border-subtle); vertical-align: middle; font-size: 14px; line-height: 20px; }
   th { font-size: 12px; line-height: 16px; font-weight: 500; color: var(--text-tertiary); background: var(--bg-primary); position: sticky; top: 0; z-index: 1; white-space: nowrap; }
@@ -226,7 +238,7 @@
   /* ---------- Dropdown (§6.7) ---------- */
   .menu-wrap { position: relative; }
   .dropdown {
-    position: absolute; right: 0; top: 48px; width: 240px; padding: 4px; z-index: 1030; display: none;
+    position: absolute; right: 0; top: 48px; width: 260px; padding: 4px; z-index: var(--z-overlay); display: none;
     background: var(--bg-primary); border: 1px solid var(--border-default); border-radius: 12px; box-shadow: var(--shadow-below-2);
   }
   .dropdown.open { display: block; }
@@ -234,7 +246,7 @@
   .dropdown button:hover { background: var(--state-04); }
 
   /* ---------- Modal (§4 elevation below-5, §8 radius 24) ---------- */
-  .overlay { position: fixed; inset: 0; background: var(--overlay); display: none; align-items: center; justify-content: center; padding: 16px; z-index: 1055; }
+  .overlay { position: fixed; inset: 0; background: var(--overlay); display: none; align-items: center; justify-content: center; padding: 16px; z-index: var(--z-modal); }
   .overlay.open { display: flex; }
   .modal {
     background: var(--bg-primary); border-radius: 24px; width: 100%; max-width: 980px; max-height: 92vh;
@@ -253,7 +265,7 @@
   .steps span.active { background: var(--bg-accent-beige); color: var(--text-on-beige); border-color: var(--bg-accent-beige); font-weight: 500; }
 
   .notice { border-radius: 12px; padding: 12px 16px; font-size: 14px; line-height: 20px; margin-bottom: 16px; }
-  .notice.info { background: var(--light-info); color: var(--text-primary); }
+  .notice.info { background: var(--light-info); color: var(--text-info); }
   .notice.err { background: var(--light-negative); color: var(--text-negative); }
   .notice.warn { background: var(--light-warning); color: var(--text-warning); }
 
@@ -339,7 +351,7 @@
         <div class="sub" id="subLabel"></div>
       </div>
       <div class="menu-wrap">
-        <button class="btn btn-tertiary" id="addMenuBtn">+ Add member</button>
+        <button class="btn btn-primary" id="addMenuBtn">+ Add member</button>
         <div class="dropdown" id="addMenu">
           <button id="menuSingle">Add member</button>
           <button id="menuBulk">Bulk add members</button>

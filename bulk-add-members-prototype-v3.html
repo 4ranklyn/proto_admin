@@ -1,0 +1,1266 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Bulk Add Members – Enterprise Admin Console (Prototype v3)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Google+Sans+Flex:opsz,wght@6..144,400;6..144,500;6..144,600&display=swap" rel="stylesheet" />
+<style>
+  /* ---------- Persona 2.0 semantic tokens (stg-sign.privyid.com) ---------- */
+  :root {
+    --bg-primary: #FFFFFF;
+    --bg-secondary: #FAFAFA;
+    --bg-tertiary: #E5E6E6;
+    --bg-disabled: #F2F2F3;
+    --bg-brand: #ED073D;
+    --bg-action: #F6EFF1;
+    --bg-accent-burgundy: #5C1131;
+    --bg-accent-burgundy-medium: #2A0917;
+    --bg-accent-beige: #F8F2ED;
+    --bg-accent-beige-medium: #F2E8DE;
+    --bg-inverse: #272625;
+    --light-positive: #ECF9F0;
+    --light-warning: #FFF0E5;
+    --light-negative: #FCECE9;
+    --light-info: #EDF4F7;
+
+    --text-primary: #272625;
+    --text-secondary: #4B4A48;
+    --text-tertiary: #757575;
+    --text-disabled: #B1B3B4;
+    --text-action: #5C1131;
+    --text-brand: #ED073D;
+    --text-on-beige: #6A5D4E;
+    --text-on-burgundy: #DABCC7;
+    --text-always-light: #FAFAFA;
+    --text-positive: #36A159;
+    --text-warning: #D65600;
+    --text-negative: #BB331B;
+    --text-info: #407996;
+
+    --border-default: #E5E6E6;
+    --border-subtle: #F2F2F3;
+    --border-selected: #5C1131;
+
+    --shadow-below-1: 0 1px 4px 0 rgba(39,38,37,.08), 0 1px 2px 0 rgba(39,38,37,.06);
+    --shadow-below-2: 0 2px 8px 0 rgba(39,38,37,.08);
+    --shadow-below-5: 0 8px 32px 0 rgba(39,38,37,.06), 0 8px 24px 0 rgba(39,38,37,.06);
+
+    --state-04: rgba(0,0,0,.04);
+    --state-08: rgba(0,0,0,.08);
+    --overlay: rgba(0,0,0,.6);
+    --z-sticky: 1030;
+    --z-modal: 1055;
+    --z-modal-top: 1070;
+    --z-overlay: 1065;
+    --font: "Google Sans Flex", system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  }
+  html.dark {
+    --bg-primary: #1A1919;
+    --bg-secondary: #272625;
+    --bg-tertiary: #4B4A48;
+    --bg-disabled: #393837;
+    --bg-action: #450B24;
+    --bg-accent-burgundy: #5C1131;
+    --bg-accent-burgundy-medium: #450B24;
+    --bg-accent-beige: #332D25;
+    --bg-accent-beige-medium: #433B32;
+    --bg-inverse: #FFFFFF;
+    --light-positive: #174526;
+    --light-warning: #5C2500;
+    --light-negative: #50160B;
+    --light-info: #1C3440;
+
+    --text-primary: #FAFAFA;
+    --text-secondary: #E5E6E6;
+    --text-tertiary: #97999B;
+    --text-disabled: #5E5C5A;
+    --text-action: #F6EFF1;
+    --text-on-beige: #E3CDB5;
+    --text-positive: #D1F0DB;
+    --text-warning: #FFE0CC;
+    --text-negative: #F7D0C9;
+    --text-info: #D4E4ED;
+
+    --border-default: #4B4A48;
+    --border-subtle: #393837;
+    --border-selected: #F6EFF1;
+
+    --shadow-below-1: 0 1px 4px 0 rgba(0,0,0,.6), 0 1px 2px 0 rgba(0,0,0,.6);
+    --shadow-below-2: 0 2px 8px 0 rgba(0,0,0,.8);
+    --shadow-below-5: 0 8px 32px 0 rgba(0,0,0,.6), 0 8px 24px 0 rgba(0,0,0,.6);
+    --state-04: rgba(255,255,255,.06);
+    --state-08: rgba(255,255,255,.10);
+  }
+
+  * { box-sizing: border-box; }
+  html, body { height: 100%; }
+  body {
+    margin: 0; font-family: var(--font); background: var(--bg-secondary); color: var(--text-primary);
+    font-size: 14px; line-height: 20px; -webkit-font-smoothing: antialiased;
+  }
+  button, input, select { font: inherit; }
+  button { cursor: pointer; }
+  button:disabled { cursor: not-allowed; }
+  .fw-600 { font-weight: 600; }
+  .muted { color: var(--text-tertiary); }
+  .mono { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12px; }
+
+  /* ---------- Navbar ---------- */
+  .navbar {
+    height: 60px; background: var(--bg-primary); border-bottom: 1px solid var(--border-default);
+    display: flex; align-items: center; justify-content: space-between; padding: 0 24px;
+    position: sticky; top: 0; z-index: var(--z-sticky);
+  }
+  .brand { display: flex; align-items: center; gap: 10px; font-size: 16px; font-weight: 600; }
+  .brand-mark { width: 24px; height: 24px; border-radius: 6px; background: var(--bg-brand); display: grid; place-items: center; color: #fff; font-weight: 700; font-size: 13px; }
+  .brand small { color: var(--text-tertiary); font-weight: 400; font-size: 14px; margin-left: 4px; }
+  .nav-right { display: flex; align-items: center; gap: 8px; }
+  .account { display: flex; align-items: center; gap: 10px; height: 44px; padding: 0 8px 0 4px; border-radius: 9999px; }
+  .avatar { width: 32px; height: 32px; border-radius: 9999px; background: #E8D7DD; color: #5C1131; display: grid; place-items: center; font-weight: 600; font-size: 12px; flex-shrink: 0; }
+  .avatar.lg { width: 40px; height: 40px; font-size: 14px; }
+  .avatar.photo { background: linear-gradient(135deg, #5C1131, #ED073D); color: #FAFAFA; position: relative; }
+  .avatar.photo::after { content: "✓"; position: absolute; right: -2px; bottom: -2px; width: 14px; height: 14px; border-radius: 9999px; background: #36A159; color: #fff; font-size: 9px; display: grid; place-items: center; border: 1.5px solid var(--bg-primary); }
+  .account .who { text-align: left; line-height: 16px; }
+  .account .who b { font-size: 14px; font-weight: 500; display: block; }
+  .account .who small { font-size: 12px; color: var(--text-tertiary); }
+
+  /* ---------- Buttons ---------- */
+  .btn {
+    height: 40px; padding: 10px 16px; border-radius: 9999px; border: 1px solid transparent;
+    font-size: 14px; line-height: 20px; font-weight: 500; display: inline-flex; align-items: center; gap: 8px;
+    background: var(--bg-primary); color: var(--text-primary); white-space: nowrap; transition: background .15s;
+  }
+  .btn-sm { height: 32px; padding: 6px 12px; font-size: 12px; line-height: 16px; }
+  .btn-xs { height: 28px; padding: 4px 10px; font-size: 12px; line-height: 16px; }
+  .btn-primary { background: var(--bg-brand); color: #FAFAFA; }
+  .btn-primary:hover:not(:disabled) { background: #C90D39; }
+  .btn-primary:disabled { background: var(--bg-disabled); color: var(--text-disabled); }
+  .btn-secondary { background: var(--bg-disabled); color: var(--text-primary); }
+  .btn-secondary:hover:not(:disabled) { background: var(--bg-tertiary); }
+  .btn-tertiary { background: var(--bg-primary); color: var(--text-action); }
+  .btn-tertiary:hover:not(:disabled) { background: var(--bg-secondary); }
+  .btn-outline { background: transparent; color: var(--text-action); border-color: var(--border-default); }
+  .btn-outline:hover:not(:disabled) { background: var(--state-04); }
+  .btn-danger-soft { background: var(--light-negative); color: var(--text-negative); }
+  .btn-danger-soft:hover:not(:disabled) { filter: brightness(.97); }
+  .btn-positive-soft { background: var(--light-positive); color: var(--text-positive); }
+  .btn-positive-soft:hover:not(:disabled) { filter: brightness(.97); }
+  .btn-link { background: none; border: none; color: var(--text-action); padding: 0 6px; height: 28px; font-size: 12px; border-radius: 9999px; font-weight: 500; }
+  .btn-link:hover { background: var(--state-04); }
+  .btn-icon { width: 32px; height: 32px; padding: 0; justify-content: center; }
+
+  /* ---------- Hero with subtle Privy watermark ---------- */
+  .hero {
+    background: var(--bg-accent-burgundy); color: var(--text-always-light);
+    position: relative; overflow: hidden; padding: 40px 0 128px;
+  }
+  .hero::before {
+    content: ""; position: absolute; inset: 0; pointer-events: none;
+    background:
+      radial-gradient(60% 120% at 85% 0%, rgba(69,11,36,.92), transparent 62%),
+      repeating-linear-gradient(-32deg, rgba(255,255,255,.025) 0 1px, transparent 1px 44px);
+  }
+  .hero::after {
+    content: "PRIVY"; position: absolute; right: 48px; bottom: 26px; font-size: 112px; font-weight: 700;
+    letter-spacing: 12px; color: rgba(255,255,255,.04); pointer-events: none; user-select: none; line-height: 1;
+  }
+  .hero-inner { max-width: 1120px; margin: 0 auto; padding: 0 64px; position: relative; z-index: 1; display: flex; justify-content: space-between; align-items: flex-end; gap: 32px; flex-wrap: wrap; }
+  .hero h1 { font-size: 24px; line-height: 32px; font-weight: 600; margin: 0 0 6px; }
+  .hero p { margin: 0; font-size: 16px; line-height: 24px; color: var(--text-on-burgundy); }
+  .ws-pill {
+    display: inline-flex; align-items: center; gap: 8px; margin-bottom: 14px; padding: 4px 10px; border-radius: 4px;
+    background: var(--bg-accent-burgundy-medium); color: var(--text-on-burgundy); font-size: 13px; font-weight: 600;
+  }
+  .kpis { display: flex; gap: 40px; flex-wrap: wrap; }
+  .kpi b { display: block; font-size: 38px; line-height: 48px; font-weight: 400; }
+  .kpi span { font-size: 14px; line-height: 20px; color: var(--text-on-burgundy); }
+
+  /* ---------- Layout ---------- */
+  .shell { max-width: 1280px; margin: -96px auto 0; padding: 0 24px 48px; display: grid; grid-template-columns: 264px minmax(0,1fr); gap: 20px; position: relative; z-index: 2; align-items: start; }
+  .sidebar { background: var(--bg-primary); border: 1px solid var(--border-default); border-radius: 24px; padding: 24px 20px; box-shadow: var(--shadow-below-1); display: flex; flex-direction: column; gap: 4px; }
+  .sidebar h3 { font-size: 18px; line-height: 26px; font-weight: 600; margin: 0 0 12px 12px; }
+  .side-item {
+    height: 44px; width: 100%; padding: 0 12px; border-radius: 12px; border: none; background: transparent;
+    display: flex; align-items: center; gap: 12px; color: var(--text-tertiary); font-size: 14px; text-align: left;
+  }
+  .side-item:hover { background: var(--state-04); }
+  .side-item[aria-current="page"] { background: var(--bg-accent-beige); color: var(--text-on-beige); font-weight: 500; }
+  .side-item .dot { width: 8px; height: 8px; border-radius: 9999px; background: currentColor; opacity: .5; }
+  .demo-card { margin-top: 16px; padding: 14px; border-radius: 16px; background: var(--bg-secondary); border: 1px solid var(--border-subtle); font-size: 12px; color: var(--text-secondary); }
+  .demo-card b { display: block; color: var(--text-primary); margin-bottom: 6px; font-size: 12px; }
+  .demo-card label { display: flex; align-items: center; gap: 8px; cursor: pointer; margin-top: 6px; }
+
+  .card { background: var(--bg-primary); border: 1px solid var(--border-default); border-radius: 24px; box-shadow: var(--shadow-below-1); padding: 24px; min-width: 0; }
+  .card-head { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 16px; }
+  .card-head h2 { font-size: 20px; line-height: 28px; font-weight: 600; margin: 0; }
+  .card-head .sub { font-size: 13px; color: var(--text-tertiary); }
+
+  /* ---------- Tabs ---------- */
+  .tabs { display: flex; gap: 4px; border-bottom: 1px solid var(--border-default); margin-bottom: 16px; }
+  .tab {
+    background: none; border: none; border-bottom: 2px solid transparent; padding: 10px 14px;
+    color: var(--text-tertiary); font-weight: 500; font-size: 14px; display: inline-flex; align-items: center; gap: 8px;
+  }
+  .tab:hover { color: var(--text-primary); }
+  .tab.active { color: var(--text-action); border-bottom-color: var(--bg-brand); }
+  .tab-badge { display: inline-flex; align-items: center; justify-content: center; min-width: 20px; height: 20px; padding: 0 6px; border-radius: 9999px; font-size: 11px; font-weight: 600; background: var(--light-warning); color: var(--text-warning); }
+  .tab-badge.zero { background: var(--bg-disabled); color: var(--text-tertiary); }
+
+  /* ---------- Toolbar, Search, Chips ---------- */
+  .toolbar { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin-bottom: 16px; }
+  .search {
+    height: 40px; min-width: 260px; border-radius: 9999px; border: none; padding: 0 16px 0 40px;
+    background: var(--bg-primary); color: var(--text-primary); box-shadow: inset 0 0 0 1px var(--border-default);
+    background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='16' height='16' fill='none' stroke='%23757575' stroke-width='2'><circle cx='7' cy='7' r='5'/><path d='M11 11l3 3'/></svg>");
+    background-repeat: no-repeat; background-position: 14px center;
+  }
+  .search:focus { outline: none; box-shadow: inset 0 0 0 1px var(--border-selected); }
+  .chip {
+    height: 36px; padding: 6px 14px; border-radius: 9999px; border: 1px solid var(--border-default);
+    background: var(--bg-primary); color: var(--text-secondary); font-size: 13px; font-weight: 500; white-space: nowrap;
+  }
+  .chip:hover:not(:disabled) { background: var(--bg-secondary); }
+  .chip.on { background: var(--bg-accent-beige); color: var(--text-on-beige); border-color: var(--bg-accent-beige); }
+  .chip.sm { height: 28px; padding: 3px 10px; font-size: 12px; line-height: 16px; }
+  .chip:disabled { opacity: .5; cursor: not-allowed; }
+  .chip.fixed { background: var(--bg-action); color: var(--text-action); border-color: transparent; cursor: default; }
+  .chip.inherited { border-style: dashed; border-color: var(--text-action); background: var(--bg-action); color: var(--text-action); }
+  .count { margin-left: auto; font-size: 13px; color: var(--text-tertiary); }
+
+  /* ---------- Table ---------- */
+  .table-wrap { border: 1px solid var(--border-default); border-radius: 12px; overflow: auto; background: var(--bg-primary); }
+  table { width: 100%; border-collapse: collapse; }
+  th, td { text-align: left; padding: 12px 14px; border-bottom: 1px solid var(--border-subtle); vertical-align: middle; font-size: 13px; line-height: 18px; }
+  th { font-size: 12px; font-weight: 500; color: var(--text-tertiary); background: var(--bg-primary); position: sticky; top: 0; z-index: 1; white-space: nowrap; }
+  tbody tr:hover td { background: var(--bg-secondary); }
+  tbody tr:last-child td { border-bottom: none; }
+  tr.sel td { background: var(--bg-accent-beige) !important; }
+  tr.dim td { color: var(--text-tertiary); }
+  td.meta { color: var(--text-tertiary); }
+  .user-cell { display: flex; align-items: center; gap: 10px; min-width: 170px; }
+  .user-cell small { display: block; color: var(--text-tertiary); font-weight: 400; font-size: 12px; }
+  input[type=checkbox] { width: 16px; height: 16px; accent-color: var(--text-action); cursor: pointer; }
+  input[type=checkbox]:disabled { cursor: not-allowed; }
+
+  .inline-edit {
+    height: 30px; padding: 2px 8px; border-radius: 8px; border: 1px solid var(--text-negative);
+    background: var(--bg-primary); color: var(--text-primary); font-size: 12px; min-width: 130px;
+  }
+  .inline-edit:focus { outline: none; border-color: var(--border-selected); box-shadow: 0 0 0 2px var(--state-08); }
+
+  /* ---------- Badges ---------- */
+  .badge { display: inline-flex; align-items: center; gap: 4px; padding: 2px 8px; border-radius: 9999px; font-size: 11px; line-height: 16px; font-weight: 500; white-space: nowrap; }
+  .b-ready { background: var(--light-positive); color: var(--text-positive); }
+  .b-exist { background: var(--bg-tertiary); color: var(--text-secondary); }
+  .b-dup { background: var(--light-warning); color: var(--text-warning); }
+  .b-err { background: var(--light-negative); color: var(--text-negative); }
+  .b-info { background: var(--light-info); color: var(--text-info); }
+  .role-tag { display: inline-flex; padding: 2px 8px; border-radius: 9999px; background: var(--bg-action); color: var(--text-action); font-size: 11px; line-height: 16px; font-weight: 500; margin: 1px 4px 1px 0; }
+  .role-meta { display: block; font-size: 11px; color: var(--text-tertiary); margin-top: 3px; }
+  .role-meta.ovr { color: var(--text-warning); font-weight: 500; }
+
+  .empty { padding: 36px 16px; text-align: center; color: var(--text-tertiary); }
+  .empty svg { width: 140px; height: 140px; margin: 0 auto 8px; display: block; }
+  .empty b { display: block; color: var(--text-primary); font-size: 14px; font-weight: 500; margin-bottom: 4px; }
+  .empty span { font-size: 12px; }
+
+  /* ---------- Dropdown ---------- */
+  .menu-wrap { position: relative; }
+  .dropdown {
+    position: absolute; right: 0; top: 48px; width: 240px; padding: 4px; z-index: var(--z-overlay); display: none;
+    background: var(--bg-primary); border: 1px solid var(--border-default); border-radius: 12px; box-shadow: var(--shadow-below-2);
+  }
+  .dropdown.open { display: block; }
+  .dropdown button { width: 100%; text-align: left; padding: 10px 12px; border-radius: 10px; border: none; background: none; color: var(--text-primary); font-size: 14px; display: flex; justify-content: space-between; align-items: center; }
+  .dropdown button:hover { background: var(--state-04); }
+
+  /* ---------- Modals ---------- */
+  .overlay { position: fixed; inset: 0; background: var(--overlay); display: none; align-items: center; justify-content: center; padding: 16px; z-index: var(--z-modal); }
+  .overlay.open { display: flex; }
+  .overlay.top { z-index: var(--z-modal-top); }
+  .modal {
+    background: var(--bg-primary); border-radius: 24px; width: 100%; max-width: 1120px; max-height: 92vh;
+    display: flex; flex-direction: column; box-shadow: var(--shadow-below-5); border: 1px solid var(--border-default);
+  }
+  .modal.md { max-width: 640px; }
+  .modal.sm { max-width: 480px; }
+  .modal-head { padding: 18px 24px; border-bottom: 1px solid var(--border-subtle); display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+  .modal-head h2 { margin: 0; font-size: 20px; line-height: 28px; font-weight: 600; }
+  .modal-body { padding: 20px 24px; overflow: auto; }
+  .modal-foot { padding: 14px 24px; border-top: 1px solid var(--border-subtle); display: flex; justify-content: flex-end; gap: 8px; align-items: center; flex-wrap: wrap; }
+  .modal-foot .left-slot { margin-right: auto; display: flex; gap: 8px; align-items: center; }
+  .x { width: 32px; height: 32px; border-radius: 9999px; border: none; background: transparent; color: var(--text-tertiary); font-size: 20px; line-height: 1; }
+  .x:hover { background: var(--state-08); }
+
+  .steps { display: flex; gap: 8px; margin-bottom: 18px; flex-wrap: wrap; }
+  .steps span { height: 30px; display: inline-flex; align-items: center; padding: 0 12px; border-radius: 9999px; background: var(--bg-secondary); border: 1px solid var(--border-default); font-size: 12px; color: var(--text-tertiary); }
+  .steps span.active { background: var(--bg-accent-beige); color: var(--text-on-beige); border-color: var(--bg-accent-beige); font-weight: 500; }
+  .steps span.done { background: var(--light-positive); color: var(--text-positive); border-color: transparent; }
+
+  .notice { border-radius: 12px; padding: 12px 16px; font-size: 13px; line-height: 19px; margin-bottom: 14px; display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
+  .notice.info { background: var(--light-info); color: var(--text-info); }
+  .notice.err { background: var(--light-negative); color: var(--text-negative); }
+  .notice.warn { background: var(--light-warning); color: var(--text-warning); }
+
+  .dropzone { border: 1.5px dashed var(--border-default); border-radius: 20px; padding: 36px 24px; text-align: center; background: var(--bg-secondary); transition: border-color .15s, background .15s; }
+  .dropzone.drag { border-color: var(--border-selected); background: var(--bg-accent-beige); }
+  .dropzone b { font-size: 14px; font-weight: 600; display: block; margin-bottom: 4px; }
+  .dropzone p { margin: 0 0 14px; font-size: 12px; color: var(--text-tertiary); }
+  .drop-actions { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; }
+
+  .batchbar { display: flex; align-items: center; gap: 8px; padding: 10px 12px; background: var(--bg-action); border-radius: 12px; margin-bottom: 12px; flex-wrap: wrap; }
+  .batchbar .lbl { font-weight: 600; color: var(--text-action); margin-right: 4px; font-size: 13px; }
+
+  .kpi-row { display: grid; grid-template-columns: repeat(4, minmax(0,1fr)); gap: 10px; margin-bottom: 14px; }
+  .kpi-box { border: 1px solid var(--border-default); border-radius: 14px; padding: 10px 14px; }
+  .kpi-box b { display: block; font-size: 22px; line-height: 28px; font-weight: 500; }
+  .kpi-box small { font-size: 12px; color: var(--text-tertiary); }
+
+  .preview-wrap { border: 1px solid var(--border-default); border-radius: 12px; max-height: 360px; overflow: auto; }
+  .hint { margin-top: 10px; font-size: 12px; color: var(--text-tertiary); }
+
+  .tnc-box { border: 1px solid var(--border-default); background: var(--bg-secondary); border-radius: 12px; padding: 16px; max-height: 240px; overflow: auto; font-size: 13px; line-height: 20px; color: var(--text-secondary); margin-bottom: 14px; }
+  .tnc-box h4 { margin: 0 0 8px; font-size: 14px; color: var(--text-primary); }
+  .tnc-box p { margin: 0 0 10px; }
+  .tnc-check { display: flex; align-items: flex-start; gap: 10px; font-size: 13px; cursor: pointer; }
+  .audit-pre { background: var(--bg-secondary); border: 1px solid var(--border-default); border-radius: 12px; padding: 14px; overflow: auto; font-size: 12px; line-height: 18px; margin: 0; }
+
+  .progress { height: 8px; background: var(--bg-tertiary); border-radius: 9999px; overflow: hidden; margin: 12px 0; }
+  .progress > div { height: 100%; background: var(--bg-accent-burgundy); width: 0%; transition: width .2s; border-radius: 9999px; }
+  .result-title { font-size: 20px; line-height: 28px; font-weight: 600; margin: 0 0 8px; }
+  .result-title.ok { color: var(--text-positive); }
+  .result-title.err { color: var(--text-negative); }
+  .result-line { margin: 6px 0; font-size: 14px; }
+
+  /* Toast */
+  .toast {
+    position: fixed; bottom: 24px; right: 24px; z-index: 2000; padding: 12px 18px; border-radius: 12px;
+    background: var(--bg-inverse); color: var(--bg-primary); font-size: 13px; font-weight: 500;
+    box-shadow: var(--shadow-below-5); opacity: 0; transform: translateY(10px); pointer-events: none; transition: all .2s;
+  }
+  .toast.show { opacity: 1; transform: translateY(0); }
+
+  @media (max-width: 960px) {
+    .shell { grid-template-columns: 1fr; margin-top: -64px; }
+    .sidebar { display: none; }
+    .hero-inner { padding: 0 24px; }
+    .kpi-row { grid-template-columns: repeat(2, minmax(0,1fr)); }
+    .account .who { display: none; }
+    .search { min-width: 0; width: 100%; }
+  }
+</style>
+</head>
+<body>
+
+<header class="navbar">
+  <div class="brand"><div class="brand-mark">P</div>Privy Enterprise <small>Acme Indonesia Tbk · Prototype v3</small></div>
+  <div class="nav-right">
+    <button class="btn btn-tertiary btn-sm" id="themeBtn">Dark mode</button>
+    <div class="account">
+      <div class="avatar lg photo">RK</div>
+      <div class="who"><b>Rina Kartika</b><small>Enterprise Admin</small></div>
+    </div>
+  </div>
+</header>
+
+<section class="hero">
+  <div class="hero-inner">
+    <div>
+      <span class="ws-pill">Workspace: Acme Indonesia</span>
+      <h1>Members</h1>
+      <p>Manage active access, pending bilateral consent invitations, and bulk onboarding.</p>
+    </div>
+    <div class="kpis">
+      <div class="kpi"><b id="kActive">0</b><span>Active members</span></div>
+      <div class="kpi"><b id="kPending">0</b><span>Pending consent</span></div>
+      <div class="kpi"><b id="kSeats">0</b><span>Seats remaining</span></div>
+      <div class="kpi"><b id="kLast">–</b><span>Last bulk import</span></div>
+    </div>
+  </div>
+</section>
+
+<div class="shell">
+  <aside class="sidebar">
+    <h3>Admin</h3>
+    <button class="side-item" aria-current="page"><span class="dot"></span>Members</button>
+    <button class="side-item"><span class="dot"></span>Positions</button>
+    <button class="side-item"><span class="dot"></span>Departments</button>
+    <button class="side-item"><span class="dot"></span>Roles &amp; permissions</button>
+    <button class="side-item"><span class="dot"></span>Settings</button>
+
+    <div class="demo-card">
+      <b>Presenter controls</b>
+      <div>Quota rule (<span class="mono">OQ-03</span>):</div>
+      <label><input type="radio" name="oq03" value="send" checked /> Reserve seat on invite send</label>
+      <label><input type="radio" name="oq03" value="accept" /> Deduct seat on accept</label>
+    </div>
+  </aside>
+
+  <main class="card">
+    <div class="card-head">
+      <div>
+        <h2>Member directory</h2>
+        <div class="sub" id="subLabel"></div>
+      </div>
+      <div class="menu-wrap">
+        <button class="btn btn-primary" id="addMenuBtn">+ Add member</button>
+        <div class="dropdown" id="addMenu">
+          <button id="menuSingle"><span>Add single member</span><span class="muted">Out of scope</span></button>
+          <button id="menuBulk"><span>Bulk add members</span><span class="badge b-ready">v3</span></button>
+        </div>
+      </div>
+    </div>
+
+    <div class="tabs" role="tablist">
+      <button class="tab active" role="tab" aria-selected="true" data-tab="active">Active members</button>
+      <button class="tab" role="tab" aria-selected="false" data-tab="pending">
+        Pending invitations <span class="tab-badge zero" id="pendingBadge">0</span>
+      </button>
+    </div>
+
+    <div class="toolbar">
+      <input type="search" class="search" id="search" placeholder="Search name, PrivyID, email, employee no., position" />
+      <button class="btn btn-tertiary btn-icon" id="refreshBtn" title="Reset demo data" aria-label="Reset demo data">↻</button>
+      <span class="count" id="countLabel"></span>
+    </div>
+
+    <!-- Active members panel -->
+    <div id="activePanel" class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Name</th><th>PrivyID</th><th>Employee no.</th><th>Role</th><th>Position</th><th>Department</th><th>Branch</th>
+          </tr>
+        </thead>
+        <tbody id="memberBody"></tbody>
+      </table>
+    </div>
+
+    <!-- Pending invitations panel ([2.2] consolidated Page 1 of 1) -->
+    <div id="pendingPanel" style="display:none;">
+      <div class="notice info" style="margin-bottom:12px;">
+        <span><b>Consolidated list (Page 1 of 1)</b> — Shows <span class="mono">PENDING_CONSENT</span> and <span class="mono">DECLINED</span> invites. Recipients receive an in-app + email TnC prompt before gaining access (<span class="mono">[2.1]</span> / <span class="mono">[2.2]</span>).</span>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Recipient</th><th>PrivyID</th><th>Position / Dept</th><th>Roles</th><th>Status</th><th>Audit</th><th>Demo recipient action</th>
+            </tr>
+          </thead>
+          <tbody id="pendingBody"></tbody>
+        </table>
+      </div>
+    </div>
+  </main>
+</div>
+
+<!-- Bulk Add Modal -->
+<div class="overlay" id="bulkOverlay" role="dialog" aria-modal="true" aria-labelledby="bulkTitle">
+  <div class="modal">
+    <div class="modal-head">
+      <h2 id="bulkTitle">Bulk add members</h2>
+      <button class="x" data-close="bulkOverlay" aria-label="Close">×</button>
+    </div>
+
+    <!-- Step 1: Upload -->
+    <div class="modal-body" id="stepUpload">
+      <div class="steps">
+        <span class="active">1. Upload CSV</span>
+        <span>2. Preview &amp; roles</span>
+        <span>3. TnC consent</span>
+        <span>4. Result</span>
+      </div>
+
+      <div class="notice info">
+        <span>
+          Required columns: <b>privyid</b> (or <b>privyid_or_email</b>), <b>position</b>. Optional: <b>employee_number</b>, <b>branch</b>, <b>role</b>. Max 5 MB &amp; 500 rows.
+          <span class="muted">(.csv supported in prototype; .xlsx planned for production.)</span>
+        </span>
+      </div>
+
+      <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:12px; flex-wrap:wrap;">
+        <span class="muted" style="font-size:12px;">Tip: Click <b>Load sample CSV</b> to demo valid, email-lookup, existing, duplicate, and inline-fixable rows instantly.</span>
+        <button class="btn btn-tertiary btn-sm" id="downloadTpl">Download CSV template</button>
+      </div>
+
+      <div class="dropzone" id="dropzone">
+        <b>Drag and drop your CSV here</b>
+        <p>or browse from your device · UTF-8 .csv only</p>
+        <div class="drop-actions">
+          <button class="btn btn-secondary" id="pickBtn">Browse file</button>
+          <button class="btn btn-outline" id="sampleBtn">Load sample CSV</button>
+        </div>
+        <input type="file" id="fileInput" accept=".csv" hidden />
+      </div>
+      <div id="uploadError" style="margin-top:12px;"></div>
+    </div>
+
+    <!-- Step 2: Preview -->
+    <div class="modal-body" id="stepPreview" style="display:none;">
+      <div class="steps">
+        <span class="done">1. Upload CSV</span>
+        <span class="active">2. Preview &amp; roles</span>
+        <span>3. TnC consent</span>
+        <span>4. Result</span>
+      </div>
+
+      <div class="kpi-row">
+        <div class="kpi-box"><b id="pReady">0</b><small>Ready to invite</small></div>
+        <div class="kpi-box"><b id="pExist">0</b><small>Already exist / pending</small></div>
+        <div class="kpi-box"><b id="pDup">0</b><small>Duplicate</small></div>
+        <div class="kpi-box"><b id="pInvalid">0</b><small>Invalid (editable inline)</small></div>
+      </div>
+
+      <div id="quotaMsg"></div>
+
+      <div class="toolbar" style="margin-bottom:12px;">
+        <div id="filterRow" style="display:flex; gap:6px; flex-wrap:wrap;"></div>
+        <button class="btn btn-outline btn-sm" id="dlErrorsPreview" style="margin-left:auto; display:none;">Download error rows (.csv)</button>
+      </div>
+
+      <div class="batchbar">
+        <span class="lbl" id="selCount">0 selected</span>
+        <span class="muted" style="font-size:12px;">Toggle role for selected:</span>
+        <button class="chip sm" data-batch="Admin">Admin</button>
+        <button class="chip sm" data-batch="Reviewer">Reviewer</button>
+        <button class="chip sm" data-batch="Stamper">Stamper</button>
+        <button class="btn-link" id="selAll">Select all valid</button>
+        <button class="btn-link" id="selNone">Clear</button>
+      </div>
+
+      <div class="preview-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th style="width:40px;"><input type="checkbox" id="checkAll" aria-label="Select all valid rows" /></th>
+              <th>Resolved user (<span class="mono">2.4a</span>)</th>
+              <th>PrivyID / Email</th>
+              <th>Employee no.</th>
+              <th>Position</th>
+              <th>Dept / Branch</th>
+              <th>Role (<span class="mono">2.6</span>)</th>
+              <th>Status</th>
+            </tr>
+          </thead>
+          <tbody id="previewBody"></tbody>
+        </table>
+      </div>
+      <div class="hint">
+        Roles inherit from server-side Position defaults (dashed chips = inherited). Click any chip to override. Invalid PrivyID or Position cells can be fixed inline without re-uploading.
+      </div>
+    </div>
+
+    <!-- Step 4: Processing / Result -->
+    <div class="modal-body" id="stepResult" style="display:none;">
+      <div class="steps">
+        <span class="done">1. Upload CSV</span>
+        <span class="done">2. Preview &amp; roles</span>
+        <span class="done">3. TnC consent</span>
+        <span class="active">4. Result</span>
+      </div>
+      <div id="processing">
+        <p class="result-title" style="color:var(--text-primary);">Sending consent invitations…</p>
+        <div class="progress"><div id="progBar"></div></div>
+        <div class="muted" id="progText"></div>
+      </div>
+      <div id="resultBox" style="display:none;"></div>
+    </div>
+
+    <div class="modal-foot">
+      <div class="left-slot">
+        <button class="btn btn-outline btn-sm" id="dlErrorsResult" style="display:none;">Download error rows (.csv)</button>
+      </div>
+      <button class="btn btn-secondary" data-close="bulkOverlay" id="cancelBtn">Cancel</button>
+      <button class="btn btn-tertiary" id="backBtn" style="display:none;">Back</button>
+      <button class="btn btn-primary" id="submitBtn" style="display:none;">Review TnC &amp; send (0)</button>
+      <button class="btn btn-outline" id="goPendingBtn" style="display:none;">View pending invitations</button>
+      <button class="btn btn-primary" id="doneBtn" style="display:none;">Done</button>
+    </div>
+  </div>
+</div>
+
+<!-- Affiliated Electronic Certificate TnC Modal ([2.1] + [2.11]) -->
+<div class="overlay top" id="tncOverlay" role="dialog" aria-modal="true" aria-labelledby="tncTitle">
+  <div class="modal md">
+    <div class="modal-head">
+      <h2 id="tncTitle">Affiliated Electronic Certificate Terms &amp; Conditions</h2>
+      <button class="x" data-close="tncOverlay" aria-label="Close">×</button>
+    </div>
+    <div class="modal-body">
+      <div class="notice warn">
+        <span><b>Bilateral consent required (<span class="mono">[2.1]</span>):</b> Invited members remain in <b>PENDING_CONSENT</b> with zero enterprise access until they also accept via in-app or email prompt.</span>
+      </div>
+      <div class="tnc-box">
+        <h4>Agreement Summary — Version <span class="mono">tnc-v2026.12</span></h4>
+        <p>By inviting <b id="tncCount">0</b> member(s) to <b>Acme Indonesia Tbk</b>, you (as Enterprise Admin) authorize Privy (PSrE) to initiate Affiliated Electronic Certificate binding under <b>UU No. 27/2022 (UU PDP)</b> and <b>PP No. 71/2019</b>.</p>
+        <p>1. <b>Data scope:</b> Only <span class="mono">privy_id</span>, work email, masked phone, enterprise role, position, and TnC version hash are processed for certificate governance.</p>
+        <p>2. <b>No auto-accept bypass:</b> No recipient is added as an active member until their individual acceptance is recorded with UTC timestamp, actor PrivyID, and subject PrivyID.</p>
+        <p>3. <b>Decline &amp; retention:</b> If a recipient declines, status transitions to <span class="mono">DECLINED</span>, reserved seats are released immediately, and immutable bilateral consent logs are retained for 5 years post-revocation.</p>
+      </div>
+      <label class="tnc-check">
+        <input type="checkbox" id="tncAgree" />
+        <span>I confirm I am authorized to affiliate these recipients with <b>Acme Indonesia Tbk</b> and accept the Affiliated Electronic Certificate TnC (<span class="mono">tnc-v2026.12</span>).</span>
+      </label>
+    </div>
+    <div class="modal-foot">
+      <button class="btn btn-secondary" data-close="tncOverlay">Back to preview</button>
+      <button class="btn btn-primary" id="tncAcceptBtn" disabled>Accept &amp; send invitations</button>
+    </div>
+  </div>
+</div>
+
+<!-- Audit Log Modal -->
+<div class="overlay top" id="auditOverlay" role="dialog" aria-modal="true" aria-labelledby="auditTitle">
+  <div class="modal sm">
+    <div class="modal-head">
+      <h2 id="auditTitle">Consent audit log</h2>
+      <button class="x" data-close="auditOverlay" aria-label="Close">×</button>
+    </div>
+    <div class="modal-body">
+      <pre class="audit-pre mono" id="auditJson"></pre>
+    </div>
+    <div class="modal-foot">
+      <button class="btn btn-primary btn-sm" data-close="auditOverlay">Close</button>
+    </div>
+  </div>
+</div>
+
+<!-- Single add placeholder -->
+<div class="overlay" id="singleOverlay" role="dialog" aria-modal="true">
+  <div class="modal sm">
+    <div class="modal-head"><h2>Add member</h2><button class="x" data-close="singleOverlay" aria-label="Close">×</button></div>
+    <div class="modal-body muted">Single-member form is out of scope for this bulk-import prototype (see PRD <span class="mono">[2.3]</span>–<span class="mono">[2.6]</span>).</div>
+    <div class="modal-foot"><button class="btn btn-secondary" data-close="singleOverlay">Close</button></div>
+  </div>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+(() => {
+  // ---------- Mock Directory & Server-Side Position Defaults ([2.6]) ----------
+  const PRIVY_USERS = [
+    { privyid: "PRIV001", email: "rina@acme.co.id",   name: "Rina Kartika" },
+    { privyid: "PRIV002", email: "budi@acme.co.id",   name: "Budi Santoso" },
+    { privyid: "PRIV003", email: "dewi@acme.co.id",   name: "Dewi Lestari" },
+    { privyid: "PRIV004", email: "andi@acme.co.id",   name: "Andi Pratama" },
+    { privyid: "PRIV005", email: "sari@acme.co.id",   name: "Sari Wulandari" },
+    { privyid: "PRIV006", email: "fajar@acme.co.id",  name: "Fajar Nugroho" },
+    { privyid: "PRIV007", email: "maya@acme.co.id",   name: "Maya Putri" },
+    { privyid: "PRIV008", email: "rizky@acme.co.id",  name: "Rizky Hidayat" },
+    { privyid: "PRIV009", email: "nadia@acme.co.id",  name: "Nadia Ramadhani" },
+    { privyid: "PRIV010", email: "yoga@acme.co.id",   name: "Yoga Saputra" },
+  ];
+  const POSITION_MASTER = {
+    "Product Manager":   { dept: "Product",          defaultRoles: ["User", "Reviewer"] },
+    "Software Engineer": { dept: "Engineering",      defaultRoles: ["User"] },
+    "QA Engineer":       { dept: "Engineering",      defaultRoles: ["User", "Reviewer"] },
+    "UI/UX Designer":    { dept: "Design",           defaultRoles: ["User"] },
+    "Data Analyst":      { dept: "Data",             defaultRoles: ["User", "Reviewer"] },
+    "HR Specialist":     { dept: "People & Culture", defaultRoles: ["User", "Admin"] },
+    "Finance Staff":     { dept: "Finance",          defaultRoles: ["User", "Stamper"] },
+  };
+  const POS_NAMES = Object.keys(POSITION_MASTER);
+  const EXTRA_ROLES = ["Admin", "Reviewer", "Stamper"];
+  const TOTAL_SEATS = 12;
+  const TNC_VERSION = "tnc-v2026.12";
+  const ADMIN_ACTOR = "PRIV001";
+
+  const SAMPLE_CSV = [
+    "privyid_or_email,position,employee_number,branch,role",
+    "PRIV003,Product Manager,EMP-0103,Jakarta HQ,",
+    "andi@acme.co.id,Finance Staff,EMP-0104,Bandung,",
+    "PRIV005,HR Specialist,EMP-0105,Jakarta HQ,User;Admin;Reviewer",
+    "PRIV002,Software Engineer,EMP-0002,Jakarta HQ,",
+    "PRIV003,Product Manager,EMP-0103,Jakarta HQ,",
+    "PRIV999,Software Engineer,EMP-0999,Surabaya,",
+    "PRIV006,Chief Vibe Officer,EMP-0106,Bali,",
+    "PRIV007,QA Engineer,EMP-0107,Jakarta HQ,",
+  ].join("\n");
+
+  const initialMembers = () => ([
+    { privyid: "PRIV001", email: "rina@acme.co.id", name: "Rina Kartika", empNo: "EMP-0001", roles: ["User", "Admin"], position: "Product Manager", dept: "Product", branch: "Jakarta HQ" },
+    { privyid: "PRIV002", email: "budi@acme.co.id", name: "Budi Santoso", empNo: "EMP-0002", roles: ["User"], position: "Software Engineer", dept: "Engineering", branch: "Jakarta HQ" },
+  ]);
+
+  let members = initialMembers();
+  let pendingInvites = [];
+  let lastImport = "–";
+  let activeTab = "active";
+  let quotaRule = "send"; // OQ-03: "send" | "accept"
+  let importRows = [];
+  let selected = new Set();
+  let filter = "all";
+  let lastSkipped = [];
+
+  // ---------- Helpers ----------
+  const $ = id => document.getElementById(id);
+  const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+  const initials = name => (name || "?").split(/\s+/).slice(0,2).map(w => w[0]).join("").toUpperCase();
+  const findUser = raw => {
+    const q = String(raw || "").trim().toLowerCase();
+    if (!q) return null;
+    return PRIVY_USERS.find(u => u.privyid.toLowerCase() === q || u.email.toLowerCase() === q) || null;
+  };
+  const findPositionKey = raw => {
+    const q = String(raw || "").trim().toLowerCase();
+    return POS_NAMES.find(p => p.toLowerCase() === q) || null;
+  };
+  const pendingCount = () => pendingInvites.filter(p => p.status === "PENDING_CONSENT").length;
+  const seatsUsed = () => members.length + (quotaRule === "send" ? pendingCount() : 0);
+  const seatsLeft = () => TOTAL_SEATS - seatsUsed();
+  const sameRoles = (a, b) => a.length === b.length && [...a].sort().every((v, i) => v === [...b].sort()[i]);
+  const emptySvg = `<svg viewBox="0 0 200 200" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <circle cx="100" cy="100" r="76" fill="var(--bg-accent-beige)"/>
+    <rect x="52" y="64" width="96" height="72" rx="14" fill="var(--bg-primary)" stroke="var(--border-default)" stroke-width="2"/>
+    <circle cx="76" cy="92" r="10" fill="var(--bg-action)"/>
+    <rect x="94" y="85" width="40" height="6" rx="3" fill="var(--bg-tertiary)"/>
+    <rect x="94" y="97" width="28" height="6" rx="3" fill="var(--border-subtle)"/>
+    <rect x="66" y="114" width="68" height="6" rx="3" fill="var(--border-subtle)"/>
+  </svg>`;
+
+  let toastTimer;
+  function toast(msg) {
+    const el = $("toast");
+    el.textContent = msg;
+    el.classList.add("show");
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => el.classList.remove("show"), 2600);
+  }
+  const openModal = id => $(id).classList.add("open");
+  const closeModal = id => $(id).classList.remove("open");
+
+  function downloadCSV(filename, content) {
+    const url = URL.createObjectURL(new Blob([content], { type: "text/csv;charset=utf-8;" }));
+    const a = document.createElement("a");
+    a.href = url; a.download = filename;
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 500);
+  }
+
+  // ---------- RFC-4180 CSV parser (handles quoted newlines) ----------
+  function parseCSV(text) {
+    const clean = text.replace(/^\uFEFF/, "").replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F]/g, "");
+    const rows = []; let row = []; let cur = ""; let q = false;
+    for (let i = 0; i < clean.length; i++) {
+      const c = clean[i], n = clean[i+1];
+      if (q) {
+        if (c === '"' && n === '"') { cur += '"'; i++; }
+        else if (c === '"') q = false;
+        else cur += c;
+      } else {
+        if (c === '"') q = true;
+        else if (c === ",") { row.push(cur.trim()); cur = ""; }
+        else if (c === "\r" && n === "\n") { row.push(cur.trim()); rows.push(row); row = []; cur = ""; i++; }
+        else if (c === "\n" || c === "\r") { row.push(cur.trim()); rows.push(row); row = []; cur = ""; }
+        else cur += c;
+      }
+    }
+    if (cur.length || row.length) { row.push(cur.trim()); rows.push(row); }
+    return rows.filter(r => r.some(cell => cell !== ""));
+  }
+
+  // ---------- Theme & Tabs ----------
+  $("themeBtn").onclick = () => {
+    const dark = document.documentElement.classList.toggle("dark");
+    $("themeBtn").textContent = dark ? "Light mode" : "Dark mode";
+  };
+  document.querySelectorAll(".tab").forEach(btn => btn.onclick = () => {
+    activeTab = btn.dataset.tab;
+    document.querySelectorAll(".tab").forEach(b => {
+      const on = b.dataset.tab === activeTab;
+      b.classList.toggle("active", on);
+      b.setAttribute("aria-selected", on);
+    });
+    $("activePanel").style.display = activeTab === "active" ? "block" : "none";
+    $("pendingPanel").style.display = activeTab === "pending" ? "block" : "none";
+    renderMain();
+  });
+  document.querySelectorAll('input[name="oq03"]').forEach(r => r.onchange = () => {
+    quotaRule = r.value;
+    renderMain();
+    if ($("stepPreview").style.display === "block") renderPreview();
+    toast(quotaRule === "send" ? "OQ-03: Seats reserved on invite send" : "OQ-03: Seats deducted on recipient accept");
+  });
+
+  // ---------- Main Directory Render ----------
+  function renderMain() {
+    const pCount = pendingCount();
+    $("kActive").textContent = members.length;
+    $("kPending").textContent = pCount;
+    $("kSeats").textContent = Math.max(0, seatsLeft());
+    $("kLast").textContent = lastImport;
+    $("pendingBadge").textContent = pCount;
+    $("pendingBadge").classList.toggle("zero", pCount === 0);
+    $("subLabel").textContent = `${members.length} active · ${pCount} pending consent · ${seatsLeft()} seats left (${quotaRule === "send" ? "reserved on send" : "deducted on accept"})`;
+
+    const q = $("search").value.trim().toLowerCase();
+    if (activeTab === "active") {
+      const list = members.filter(m => !q || [m.name, m.privyid, m.email, m.empNo, m.position, m.dept, m.branch].join(" ").toLowerCase().includes(q));
+      $("memberBody").innerHTML = list.length ? list.map(m => `
+        <tr>
+          <td>
+            <div class="user-cell">
+              <div class="avatar photo">${esc(initials(m.name))}</div>
+              <div><div class="fw-600">${esc(m.name)}</div><small>${esc(m.email || "")}</small></div>
+            </div>
+          </td>
+          <td class="meta mono">${esc(m.privyid)}</td>
+          <td class="meta">${esc(m.empNo || "–")}</td>
+          <td>${m.roles.map(r => `<span class="role-tag">${esc(r)}</span>`).join("")}</td>
+          <td>${esc(m.position)}</td>
+          <td class="meta">${esc(m.dept)}</td>
+          <td class="meta">${esc(m.branch || "–")}</td>
+        </tr>`).join("")
+        : `<tr><td colspan="7"><div class="empty">${emptySvg}<b>No members found</b><span>Try a different name, PrivyID, email, or position.</span></div></td></tr>`;
+      $("countLabel").textContent = `${list.length} of ${members.length}`;
+    } else {
+      const list = pendingInvites.filter(p => !q || [p.name, p.privyid, p.email, p.position, p.dept, p.status].join(" ").toLowerCase().includes(q));
+      $("pendingBody").innerHTML = list.length ? list.map(p => {
+        const isPending = p.status === "PENDING_CONSENT";
+        const badgeCls = isPending ? "b-dup" : "b-err";
+        const actions = isPending ? `
+          <div style="display:flex; gap:6px; flex-wrap:wrap;">
+            <button class="btn btn-positive-soft btn-xs" data-sim="accept" data-id="${p.privyid}">Sim. Accept</button>
+            <button class="btn btn-danger-soft btn-xs" data-sim="decline" data-id="${p.privyid}">Sim. Decline</button>
+            <button class="btn btn-tertiary btn-xs" data-sim="cancel" data-id="${p.privyid}">Cancel</button>
+          </div>` : `<span class="muted" style="font-size:12px;">Seat released</span>`;
+        return `
+          <tr>
+            <td>
+              <div class="user-cell">
+                <div class="avatar photo">${esc(initials(p.name))}</div>
+                <div><div class="fw-600">${esc(p.name)}</div><small>${esc(p.email)}</small></div>
+              </div>
+            </td>
+            <td class="meta mono">${esc(p.privyid)}</td>
+            <td><div>${esc(p.position)}</div><small class="muted">${esc(p.dept)}</small></td>
+            <td>${p.roles.map(r => `<span class="role-tag">${esc(r)}</span>`).join("")}</td>
+            <td><span class="badge ${badgeCls}">${p.status}</span></td>
+            <td><button class="btn-link" data-audit="${p.privyid}">View log</button></td>
+            <td>${actions}</td>
+          </tr>`;
+      }).join("")
+        : `<tr><td colspan="7"><div class="empty">${emptySvg}<b>No pending invitations</b><span>All invitations have been resolved or none sent yet.</span></div></td></tr>`;
+      $("countLabel").textContent = `${list.length} item${list.length === 1 ? "" : "s"}`;
+    }
+  }
+
+  // Pending simulation handlers ([2.1] bilateral consent)
+  $("pendingBody").addEventListener("click", e => {
+    const auditBtn = e.target.closest("[data-audit]");
+    if (auditBtn) {
+      const item = pendingInvites.find(p => p.privyid === auditBtn.dataset.audit);
+      if (item) { $("auditJson").textContent = JSON.stringify(item.audit, null, 2); openModal("auditOverlay"); }
+      return;
+    }
+    const sim = e.target.closest("[data-sim]");
+    if (!sim) return;
+    const id = sim.dataset.id;
+    const idx = pendingInvites.findIndex(p => p.privyid === id);
+    if (idx < 0) return;
+    const item = pendingInvites[idx];
+    if (sim.dataset.sim === "accept") {
+      if (quotaRule === "accept" && seatsLeft() <= 0) return toast("Insufficient seats to accept this invitation.");
+      item.audit.recipient_accepted_at_utc = new Date().toISOString();
+      item.audit.status = "ACCEPTED";
+      members.push({ privyid: item.privyid, email: item.email, name: item.name, empNo: item.empNo, roles: [...item.roles], position: item.position, dept: item.dept, branch: item.branch });
+      pendingInvites.splice(idx, 1);
+      toast(`${item.name} accepted TnC and joined Active Members.`);
+    } else if (sim.dataset.sim === "decline") {
+      item.status = "DECLINED";
+      item.audit.recipient_declined_at_utc = new Date().toISOString();
+      item.audit.status = "DECLINED";
+      toast(`${item.name} declined TnC — seat released, zero access granted.`);
+    } else if (sim.dataset.sim === "cancel") {
+      pendingInvites.splice(idx, 1);
+      toast(`Cancelled pending invite for ${item.name}.`);
+    }
+    renderMain();
+  });
+
+  // ---------- Import Validation (supports inline re-validation) ----------
+  function revalidateAll() {
+    const activeSet = new Set(members.map(m => m.privyid));
+    const pendingSet = new Set(pendingInvites.filter(p => p.status === "PENDING_CONSENT").map(p => p.privyid));
+    const seen = new Set();
+
+    importRows.forEach(r => {
+      const user = findUser(r.identifier);
+      const posKey = findPositionKey(r.positionRaw);
+      r.user = user;
+      r.privyid = user ? user.privyid : null;
+      r.name = user ? user.name : null;
+      r.email = user ? user.email : null;
+      r.position = posKey || r.positionRaw;
+      r.dept = posKey ? POSITION_MASTER[posKey].dept : null;
+      r.defaultRoles = posKey ? [...POSITION_MASTER[posKey].defaultRoles] : ["User"];
+
+      if (!r.overridden) {
+        r.roles = r.csvRoles && r.csvRoles.length
+          ? [...new Set(["User", ...r.csvRoles.filter(x => EXTRA_ROLES.includes(x))])]
+          : [...r.defaultRoles];
+      }
+
+      if (!user) r.status = "invalid_privy";
+      else if (!posKey) r.status = "invalid_position";
+      else if (activeSet.has(user.privyid)) r.status = "exist";
+      else if (pendingSet.has(user.privyid)) r.status = "pending_exist";
+      else if (seen.has(user.privyid)) r.status = "dup";
+      else { r.status = "ready"; seen.add(user.privyid); }
+
+      r.selectable = r.status === "ready";
+      if (!r.selectable) selected.delete(r.idx);
+    });
+  }
+
+  function loadRawRows(raw) {
+    importRows = raw.map((r, i) => ({
+      idx: i + 1,
+      identifier: r.identifier,
+      positionRaw: r.position,
+      empNo: r.empNo,
+      branch: r.branch,
+      csvRoles: r.role ? r.role.split(/[;|]/).map(s => s.trim()).filter(Boolean) : null,
+      overridden: false,
+      roles: ["User"],
+    }));
+    selected = new Set();
+    revalidateAll();
+    importRows.forEach(r => { if (r.selectable) selected.add(r.idx); });
+    filter = "all";
+    renderPreview();
+    $("stepUpload").style.display = "none";
+    $("stepPreview").style.display = "block";
+    $("stepResult").style.display = "none";
+    $("backBtn").style.display = "inline-flex";
+    $("submitBtn").style.display = "inline-flex";
+    $("doneBtn").style.display = "none";
+    $("goPendingBtn").style.display = "none";
+    $("dlErrorsResult").style.display = "none";
+    $("cancelBtn").style.display = "inline-flex";
+  }
+
+  function handleCSVText(text) {
+    const fail = msg => { $("uploadError").innerHTML = `<div class="notice err">${esc(msg)}</div>`; };
+    $("uploadError").innerHTML = "";
+    const rows = parseCSV(text);
+    if (rows.length < 2) return fail("CSV file is empty or missing data rows.");
+    const headers = rows[0].map(h => h.toLowerCase());
+    const iId = headers.indexOf("privyid_or_email") >= 0 ? headers.indexOf("privyid_or_email") : headers.indexOf("privyid");
+    const iPos = headers.indexOf("position");
+    if (iId < 0 || iPos < 0) return fail("CSV header must include 'privyid' (or 'privyid_or_email') and 'position'.");
+    const dataRows = rows.slice(1);
+    if (dataRows.length > 500) return fail("Exceeds maximum limit of 500 rows per file.");
+    const iEmp = headers.indexOf("employee_number");
+    const iBr = headers.indexOf("branch");
+    const iRole = headers.indexOf("role");
+    loadRawRows(dataRows.map(c => ({
+      identifier: c[iId] || "",
+      position: c[iPos] || "",
+      empNo: iEmp >= 0 ? (c[iEmp] || "") : "",
+      branch: iBr >= 0 ? (c[iBr] || "") : "",
+      role: iRole >= 0 ? (c[iRole] || "") : "",
+    })));
+  }
+
+  function handleFile(file) {
+    if (!file.name.toLowerCase().endsWith(".csv") || file.size > 5 * 1024 * 1024) {
+      $("uploadError").innerHTML = `<div class="notice err">Invalid file format or exceeds 5 MB limit (.csv only).</div>`;
+      return;
+    }
+    const reader = new FileReader();
+    reader.onload = e => handleCSVText(e.target.result);
+    reader.readAsText(file, "UTF-8");
+  }
+
+  const STATUS = {
+    ready:            { label: "Ready to invite",  cls: "b-ready", key: "ready" },
+    exist:            { label: "Already active",   cls: "b-exist", key: "exist" },
+    pending_exist:    { label: "Already pending",  cls: "b-info",  key: "exist" },
+    dup:              { label: "Duplicate",        cls: "b-dup",   key: "dup" },
+    invalid_privy:    { label: "Invalid PrivyID",  cls: "b-err",   key: "invalid" },
+    invalid_position: { label: "Invalid position", cls: "b-err",   key: "invalid" },
+  };
+  const FILTERS = [["all", "All"], ["ready", "Ready"], ["exist", "Exist/Pending"], ["dup", "Duplicate"], ["invalid", "Invalid"]];
+
+  function renderPreview() {
+    const counts = { all: importRows.length, ready: 0, exist: 0, dup: 0, invalid: 0 };
+    importRows.forEach(r => counts[STATUS[r.status].key]++);
+    $("pReady").textContent = counts.ready;
+    $("pExist").textContent = counts.exist;
+    $("pDup").textContent = counts.dup;
+    $("pInvalid").textContent = counts.invalid;
+    $("filterRow").innerHTML = FILTERS.map(([k, l]) => `<button class="chip sm ${filter === k ? "on" : ""}" data-filter="${k}">${l} · ${counts[k]}</button>`).join("");
+
+    const hasErrors = counts.exist + counts.dup + counts.invalid > 0;
+    $("dlErrorsPreview").style.display = hasErrors ? "inline-flex" : "none";
+
+    const visible = importRows.filter(r => filter === "all" || STATUS[r.status].key === filter);
+    $("previewBody").innerHTML = visible.length ? visible.map(r => {
+      const st = STATUS[r.status];
+      const isSel = selected.has(r.idx);
+      const isOverridden = !sameRoles(r.roles, r.defaultRoles);
+      const userCell = r.name
+        ? `<div class="user-cell"><div class="avatar photo">${esc(initials(r.name))}</div><div><div class="fw-600">${esc(r.name)}</div><small class="mono">${esc(r.privyid)}</small></div></div>`
+        : `<span class="muted">User not found</span>`;
+      const idCell = r.status === "invalid_privy"
+        ? `<input class="inline-edit mono" data-fix-id="${r.idx}" value="${esc(r.identifier)}" placeholder="e.g. PRIV006" title="Fix PrivyID or email and press Enter" />`
+        : `<span class="meta">${esc(r.identifier)}</span>`;
+      const posCell = r.status === "invalid_position"
+        ? `<select class="inline-edit" data-fix-pos="${r.idx}"><option value="">Select position…</option>${POS_NAMES.map(p => `<option value="${esc(p)}">${esc(p)}</option>`).join("")}</select>`
+        : `<span>${esc(r.position || "–")}</span>`;
+      const rolesHtml = ["User", ...EXTRA_ROLES].map(role => {
+        if (role === "User") return `<span class="chip sm fixed" title="Locked base role">User</span>`;
+        const on = r.roles.includes(role);
+        const isDef = r.defaultRoles.includes(role);
+        return `<button class="chip sm ${on ? (isDef ? "inherited" : "on") : ""}" data-row="${r.idx}" data-role="${role}" ${r.selectable ? "" : "disabled"}>${role}</button>`;
+      }).join(" ");
+      const roleNote = r.selectable
+        ? `<span class="role-meta ${isOverridden ? "ovr" : ""}">${isOverridden ? `Overridden · <button class="btn-link" style="padding:0;height:auto;" data-reset="${r.idx}">Reset</button>` : "Inherited from position"}</span>`
+        : "";
+      return `
+        <tr class="${isSel ? "sel" : ""} ${r.selectable ? "" : "dim"}">
+          <td><input type="checkbox" data-sel="${r.idx}" ${isSel ? "checked" : ""} ${r.selectable ? "" : "disabled"} /></td>
+          <td>${userCell}</td>
+          <td>${idCell}</td>
+          <td class="meta">${esc(r.empNo || "–")}</td>
+          <td>${posCell}</td>
+          <td class="meta"><div>${esc(r.dept || "–")}</div><small>${esc(r.branch || "")}</small></td>
+          <td style="white-space:nowrap;">${rolesHtml}${roleNote}</td>
+          <td><span class="badge ${st.cls}">${st.label}</span></td>
+        </tr>`;
+    }).join("") : `<tr><td colspan="8"><div class="empty">${emptySvg}<b>No rows in this filter</b><span>Change the filter above to inspect other rows.</span></div></td></tr>`;
+
+    const selReady = [...selected].filter(i => importRows[i-1]?.selectable).length;
+    $("selCount").textContent = `${selReady} selected`;
+    const visibleReady = visible.filter(r => r.selectable);
+    $("checkAll").checked = visibleReady.length > 0 && visibleReady.every(r => selected.has(r.idx));
+
+    const left = seatsLeft();
+    $("submitBtn").textContent = `Review TnC & send (${selReady})`;
+    if (quotaRule === "send" && selReady > left) {
+      $("quotaMsg").innerHTML = `<div class="notice err"><span>Insufficient seat quota (<b>${left}</b> remaining) to reserve <b>${selReady}</b> seats on send. Deselect rows or switch <span class="mono">OQ-03</span> to deduct on accept.</span></div>`;
+      $("submitBtn").disabled = true;
+    } else if (quotaRule === "accept" && selReady > left) {
+      $("quotaMsg").innerHTML = `<div class="notice warn"><span><b>Note (OQ-03):</b> ${selReady} invites exceed ${left} remaining seats, allowed because seats deduct on recipient accept.</span></div>`;
+      $("submitBtn").disabled = selReady === 0;
+    } else {
+      $("quotaMsg").innerHTML = "";
+      $("submitBtn").disabled = selReady === 0;
+    }
+  }
+
+  function exportErrorRows(rows) {
+    const header = "privyid_or_email,position,employee_number,branch,reason";
+    const lines = rows.map(r => [r.identifier, r.position, r.empNo, r.branch, STATUS[r.status]?.label || "Deselected"].map(v => `"${String(v ?? "").replace(/"/g, '""')}"`).join(","));
+    downloadCSV("bulk_add_error_rows.csv", [header, ...lines].join("\n"));
+    toast(`Downloaded ${rows.length} error/skipped rows.`);
+  }
+
+  // ---------- Preview Events ----------
+  $("filterRow").addEventListener("click", e => {
+    const b = e.target.closest("[data-filter]");
+    if (b) { filter = b.dataset.filter; renderPreview(); }
+  });
+  $("dlErrorsPreview").onclick = () => exportErrorRows(importRows.filter(r => !r.selectable));
+  $("dlErrorsResult").onclick = () => exportErrorRows(lastSkipped);
+
+  $("previewBody").addEventListener("change", e => {
+    const t = e.target;
+    if (t.dataset.sel) {
+      t.checked ? selected.add(+t.dataset.sel) : selected.delete(+t.dataset.sel);
+      renderPreview();
+    } else if (t.dataset.fixId) {
+      const row = importRows[+t.dataset.fixId - 1];
+      row.identifier = t.value.trim();
+      revalidateAll();
+      if (row.selectable) { selected.add(row.idx); toast(`Row ${row.idx} fixed → Ready to invite!`); }
+      renderPreview();
+    } else if (t.dataset.fixPos) {
+      const row = importRows[+t.dataset.fixPos - 1];
+      row.positionRaw = t.value;
+      row.overridden = false;
+      revalidateAll();
+      if (row.selectable) { selected.add(row.idx); toast(`Row ${row.idx} position updated → Ready to invite!`); }
+      renderPreview();
+    }
+  });
+  $("previewBody").addEventListener("click", e => {
+    const reset = e.target.closest("[data-reset]");
+    if (reset) {
+      const row = importRows[+reset.dataset.reset - 1];
+      row.roles = [...row.defaultRoles];
+      row.overridden = false;
+      renderPreview();
+      return;
+    }
+    const b = e.target.closest("button[data-role]");
+    if (!b || b.disabled) return;
+    const row = importRows[+b.dataset.row - 1];
+    const role = b.dataset.role;
+    row.roles = row.roles.includes(role) ? row.roles.filter(r => r !== role) : [...row.roles, role];
+    row.overridden = !sameRoles(row.roles, row.defaultRoles);
+    renderPreview();
+  });
+  $("checkAll").addEventListener("change", e => {
+    importRows.filter(r => r.selectable && (filter === "all" || STATUS[r.status].key === filter))
+      .forEach(r => e.target.checked ? selected.add(r.idx) : selected.delete(r.idx));
+    renderPreview();
+  });
+  $("selAll").onclick = () => { importRows.filter(r => r.selectable).forEach(r => selected.add(r.idx)); renderPreview(); };
+  $("selNone").onclick = () => { selected.clear(); renderPreview(); };
+  document.querySelectorAll("[data-batch]").forEach(btn => btn.onclick = () => {
+    const role = btn.dataset.batch;
+    const targets = importRows.filter(r => selected.has(r.idx) && r.selectable);
+    if (!targets.length) return;
+    const allOn = targets.every(r => r.roles.includes(role));
+    targets.forEach(r => {
+      r.roles = allOn ? r.roles.filter(x => x !== role) : [...new Set([...r.roles, role])];
+      r.overridden = !sameRoles(r.roles, r.defaultRoles);
+    });
+    renderPreview();
+  });
+
+  // ---------- TnC Gate & Submit ([2.1] + [2.11]) ----------
+  $("submitBtn").onclick = () => {
+    const count = importRows.filter(r => selected.has(r.idx) && r.selectable).length;
+    $("tncCount").textContent = count;
+    $("tncAgree").checked = false;
+    $("tncAcceptBtn").disabled = true;
+    openModal("tncOverlay");
+  };
+  $("tncAgree").onchange = e => { $("tncAcceptBtn").disabled = !e.target.checked; };
+  $("tncAcceptBtn").onclick = () => {
+    closeModal("tncOverlay");
+    runImport();
+  };
+
+  function runImport() {
+    const toImport = importRows.filter(r => selected.has(r.idx) && r.selectable);
+    const existCnt = importRows.filter(r => r.status === "exist" || r.status === "pending_exist").length;
+    const dupCnt = importRows.filter(r => r.status === "dup").length;
+    const invalidCnt = importRows.filter(r => r.status.startsWith("invalid")).length;
+    const deselectedCnt = importRows.filter(r => r.selectable && !selected.has(r.idx)).length;
+    lastSkipped = importRows.filter(r => !selected.has(r.idx) || !r.selectable);
+
+    $("stepPreview").style.display = "none";
+    $("stepResult").style.display = "block";
+    $("backBtn").style.display = "none";
+    $("submitBtn").style.display = "none";
+    $("cancelBtn").style.display = "none";
+    $("processing").style.display = "block";
+    $("resultBox").style.display = "none";
+    $("doneBtn").style.display = "none";
+    $("goPendingBtn").style.display = "none";
+    $("dlErrorsResult").style.display = "none";
+
+    const total = toImport.length;
+    $("progBar").style.width = "100%";
+    $("progText").textContent = `Logging Admin TnC consent (${TNC_VERSION}) and queuing ${total} invitations…`;
+
+    setTimeout(() => {
+      const now = new Date().toISOString();
+      toImport.forEach(r => {
+        pendingInvites.push({
+          privyid: r.privyid, email: r.email, name: r.name, empNo: r.empNo,
+          roles: [...r.roles], position: r.position, dept: r.dept, branch: r.branch || "–",
+          status: "PENDING_CONSENT",
+          audit: {
+            timestamp_utc: now,
+            actor_privy_id: ADMIN_ACTOR,
+            subject_privy_id: r.privyid,
+            tnc_version: TNC_VERSION,
+            status: "PENDING_CONSENT",
+            recipient_accepted_at_utc: null,
+          },
+        });
+      });
+      lastImport = new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+      renderMain();
+      $("processing").style.display = "none";
+      const skippedTotal = lastSkipped.length;
+      $("resultBox").innerHTML = `
+        <p class="result-title ok">Sent ${total} invitation${total === 1 ? "" : "s"} (PENDING_CONSENT)</p>
+        <p class="result-line">• <b>${total}</b> queued with Admin TnC consent logged (<span class="mono">${TNC_VERSION}</span>).</p>
+        ${existCnt ? `<p class="result-line">• <b>${existCnt}</b> skipped (already active or pending).</p>` : ""}
+        ${dupCnt ? `<p class="result-line">• <b>${dupCnt}</b> duplicate row${dupCnt === 1 ? "" : "s"} merged (kept first entry).</p>` : ""}
+        ${invalidCnt ? `<p class="result-line">• <b>${invalidCnt}</b> rejected (invalid PrivyID or position).</p>` : ""}
+        ${deselectedCnt ? `<p class="result-line">• <b>${deselectedCnt}</b> skipped (deselected by admin).</p>` : ""}
+        <p class="result-line muted" style="margin-top:12px;">Open <b>Pending invitations</b> to simulate recipient Accept or Decline and verify seat release &amp; audit logs.</p>`;
+      $("resultBox").style.display = "block";
+      $("goPendingBtn").style.display = "inline-flex";
+      $("doneBtn").style.display = "inline-flex";
+      $("dlErrorsResult").style.display = skippedTotal > 0 ? "inline-flex" : "none";
+    }, 450);
+  }
+
+  // ---------- Template & Sample ----------
+  $("downloadTpl").onclick = () => {
+    const csv = "privyid_or_email,position,employee_number,branch,role\nPRIV009,Product Manager,EMP-0109,Jakarta HQ,\nyoga@acme.co.id,Software Engineer,EMP-0110,Bandung,User;Reviewer\n";
+    downloadCSV("bulk_add_members_template.csv", csv);
+    toast("Template downloaded.");
+  };
+  $("sampleBtn").onclick = () => handleCSVText(SAMPLE_CSV);
+
+  // ---------- Upload wiring ----------
+  const dz = $("dropzone");
+  ["dragenter", "dragover"].forEach(ev => dz.addEventListener(ev, e => { e.preventDefault(); dz.classList.add("drag"); }));
+  ["dragleave", "drop"].forEach(ev => dz.addEventListener(ev, e => { e.preventDefault(); dz.classList.remove("drag"); }));
+  dz.addEventListener("drop", e => { const f = e.dataTransfer.files[0]; if (f) handleFile(f); });
+  $("pickBtn").onclick = () => $("fileInput").click();
+  $("fileInput").onchange = e => { const f = e.target.files[0]; if (f) handleFile(f); e.target.value = ""; };
+
+  // ---------- Modal navigation & Keyboard ----------
+  function openBulk() {
+    $("uploadError").innerHTML = "";
+    $("stepUpload").style.display = "block";
+    $("stepPreview").style.display = "none";
+    $("stepResult").style.display = "none";
+    $("backBtn").style.display = "none";
+    $("submitBtn").style.display = "none";
+    $("doneBtn").style.display = "none";
+    $("goPendingBtn").style.display = "none";
+    $("dlErrorsResult").style.display = "none";
+    $("cancelBtn").style.display = "inline-flex";
+    openModal("bulkOverlay");
+  }
+  $("backBtn").onclick = () => {
+    $("stepPreview").style.display = "none";
+    $("stepUpload").style.display = "block";
+    $("backBtn").style.display = "none";
+    $("submitBtn").style.display = "none";
+  };
+  $("doneBtn").onclick = () => closeModal("bulkOverlay");
+  $("goPendingBtn").onclick = () => {
+    closeModal("bulkOverlay");
+    document.querySelector('.tab[data-tab="pending"]').click();
+  };
+  document.querySelectorAll("[data-close]").forEach(b => b.onclick = () => closeModal(b.dataset.close));
+  document.querySelectorAll(".overlay").forEach(o => o.addEventListener("click", e => {
+    if (e.target === o && o.id !== "bulkOverlay") closeModal(o.id);
+  }));
+  document.addEventListener("keydown", e => {
+    if (e.key !== "Escape") return;
+    for (const id of ["auditOverlay", "tncOverlay", "singleOverlay", "bulkOverlay"]) {
+      if ($(id).classList.contains("open")) { closeModal(id); break; }
+    }
+  });
+
+  // Add menu & search & reset
+  $("addMenuBtn").onclick = e => { e.stopPropagation(); $("addMenu").classList.toggle("open"); };
+  document.addEventListener("click", () => $("addMenu").classList.remove("open"));
+  $("menuBulk").onclick = () => { $("addMenu").classList.remove("open"); openBulk(); };
+  $("menuSingle").onclick = () => { $("addMenu").classList.remove("open"); openModal("singleOverlay"); };
+  $("search").addEventListener("input", renderMain);
+  $("refreshBtn").onclick = () => { members = initialMembers(); pendingInvites = []; lastImport = "–"; renderMain(); toast("Demo data reset."); };
+
+  renderMain();
+})();
+</script>
+</body>
+</html>
